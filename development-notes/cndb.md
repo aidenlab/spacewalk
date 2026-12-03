@@ -72,8 +72,8 @@ src/datasource/
   keeps hg19.
 - **Single-point only.** The old point-cloud variant (`genomic_position` as a group of
   per-frame datasets) was not ported; no known file uses it.
-- **"Replica" is not a domain term.** It is only part of a chain name. See **CNDB** in
-  `CONTEXT.md`.
+- **"Replica" is a domain term** (decided in #158 triage): one independent simulation
+  run, holding one chain per chromosome. See **Replica** in `CONTEXT.md`.
 
 ## Known quirks
 
@@ -90,7 +90,8 @@ src/datasource/
 
 ## Deferred
 
-- #158 Two-level replica × chromosome picker (touches the session format).
+- #158 Two-level chromosome → replica picker. UI only: the session format is unchanged,
+  since the group key (the chain name) already names both.
 - #159 Live maps for CNDB ensembles.
 - #160 Open with the genome the caller names (geenee knows the assembly from ENCODE metadata).
 - #161 spacewalk-mcp / geenee: `load_ensemble` accepts `.cndb`.
