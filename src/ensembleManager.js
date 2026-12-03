@@ -18,6 +18,12 @@ class EnsembleManager {
             const message = 'Spacewalk no longer reads .swt files. Please convert your file to the .sw HDF5 format using swt2sw (https://github.com/turner/swt2sw) and try again.'
             console.warn(message)
             throw new Error(message)
+        } else {
+            // Without this, an unrecognized path loads nothing and the caller
+            // crashes on the missing datasource. A common way in: pasting a
+            // Spacewalk page URL (…/?file=…) into Load URL — the query is
+            // stripped before the extension is read.
+            throw new Error('Spacewalk opens .sw and .cndb files. Give the URL of the file itself, not of a Spacewalk page.')
         }
 
     }
