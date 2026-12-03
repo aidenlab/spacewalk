@@ -6,9 +6,16 @@ import {withSpinner} from "../utils/utils.js"
 import { probe, KIND } from "../net/remoteResource.js"
 import {createCleanFlatXYZList} from "../utils/mathUtils.js"
 import { updateEnsembleGroupDisplay } from "../guiManager.js"
-import { updateEnsembleGroupSelect } from "../spacewalkFileLoadWidgetServices.js"
+import { updateEnsembleGroupSelect, updateReplicaPicker, setReplicaPickerCurrentGroup } from "../spacewalkFileLoadWidgetServices.js"
 import { resolveGenomeAssembly } from "./genomeAssembly.js"
-import { chromosomeFromEnsembleGroupKey, genomicExtentListFromPositions, frameNameForTraceIndex } from "./cndb.js"
+import {
+    chromosomeFromEnsembleGroupKey,
+    genomicExtentListFromPositions,
+    frameNameForTraceIndex,
+    replicaCatalogFromEnsembleGroupKeys,
+    defaultEnsembleGroupKey,
+    ensembleGroupLabel,
+} from "./cndb.js"
 
 // Reads a CNDB file (Nucleome Data Bank, HDF5). Same duck-typed surface as
 // SWBDatasource. Each replica<N>_chr<C> chain is an ensemble group; its frames
@@ -30,6 +37,7 @@ class CNDBDatasource {
         this.hdf5 = undefined
         this.header = undefined
         this.ensembleGroupKeys = undefined
+        this.replicaCatalog = undefined
     }
 
     async load(path, ensembleGroupKey) {
@@ -60,12 +68,20 @@ class CNDBDatasource {
             const keys = await hdf5.keys
             this.ensembleGroupKeys = keys.filter(key => 'Header' !== key && '_index' !== key)
 
-            this.currentEnsembleGroupKey = ensembleGroupKey || this.ensembleGroupKeys[ 0 ]
+            // Undefined if a chain is not named replica<N>_chr<C>: then the
+            // flat picker and the file's first key, as for .sw.
+            this.replicaCatalog = replicaCatalogFromEnsembleGroupKeys(this.ensembleGroupKeys)
+
+            this.currentEnsembleGroupKey = ensembleGroupKey || (this.replicaCatalog ? defaultEnsembleGroupKey(this.replicaCatalog) : this.ensembleGroupKeys[ 0 ])
 
             await this.updateWithEnsembleGroupKey(this.currentEnsembleGroupKey)
         })
 
-        if (this.ensembleGroupKeys.length > 1) {
+        // Every load refills the picker, one group or many, so the previous
+        // file's groups are never left behind.
+        if (this.replicaCatalog) {
+            updateReplicaPicker(this.replicaCatalog, this.currentEnsembleGroupKey)
+        } else {
             updateEnsembleGroupSelect(this.ensembleGroupKeys)
         }
 
@@ -93,7 +109,8 @@ class CNDBDatasource {
 
         this.vertexListCount = undefined
 
-        updateEnsembleGroupDisplay(ensembleGroupKey)
+        updateEnsembleGroupDisplay(ensembleGroupLabel(ensembleGroupKey))
+        setReplicaPickerCurrentGroup(ensembleGroupKey)
     }
 
     async getVertexListCount() {

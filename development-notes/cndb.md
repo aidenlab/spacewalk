@@ -42,7 +42,8 @@ did not change.
 src/datasource/
 ├── CNDBDatasource.js   # HDF5 reading; same duck-typed surface as SWBDatasource
 ├── cndb.js             # pure bookkeeping: chromosome from chain name,
-│                       #   genomic_position → genomic extents, frame name for trace index
+│                       #   genomic_position → genomic extents, frame name for trace index,
+│                       #   and the picker's replica catalog, default group and label
 └── cndb.test.js
 ```
 
@@ -51,8 +52,23 @@ src/datasource/
   it: Load URL, Load From List, local file, Dropbox, `?file=`, session restore, the
   Viewer page and the Room.
 - **Drag-and-drop:** the gate in `src/app.js` accepts `.sw` and `.cndb`.
-- **Picker:** `load()` fills the ensemble-group picker with a direct
-  `updateEnsembleGroupSelect` call, as `SWBDatasource` does.
+- **Picker (#158):** two dropdowns, **Chromosome** then **Replica**, in place of the
+  flat select. `load()` builds a *replica catalog* from the chain names
+  (`replicaCatalogFromEnsembleGroupKeys`: chromosomes in natural order, chr1…chr22,
+  X, Y, then the rest; each with only the replicas the file holds) and hands it to
+  `updateReplicaPicker` in `spacewalkFileLoadWidgetServices.js`. Every change loads
+  at once and the modal stays open; a chromosome change keeps the replica if that
+  chromosome has it, else takes its lowest. The selects are disabled while a group
+  loads. `updateWithEnsembleGroupKey` calls `setReplicaPickerCurrentGroup`, so the
+  dropdowns follow a change from anywhere (the Room too). The picker only splits the
+  key for display: the key stays the raw chain name everywhere it is stored or
+  passed. If any chain is not named `replica<N>_chr<C>`, the catalog is undefined
+  and CNDB falls back to the flat select and the file's first key, as `.sw` does.
+- **Default group:** a load that names no group opens the lowest replica of the
+  first chromosome in natural order, not the file's first key.
+- **Info panel:** `chr7 · replica 3` (`ensembleGroupLabel`).
+- **Every load refills the picker**, one group or many, in both datasources, so a
+  later file never inherits the previous file's groups.
 - **Opening:** `load()` preflights a remote URL with `probe()` and opens with 64 KB
   pages (`fetchSize: 65536`). ENCODE's `_index` is tens of MB.
 
@@ -82,16 +98,13 @@ src/datasource/
   4.5 minutes to open, against about 7–12 s for a complete file. If more files open this
   slowly, that is the case for a per-chain index beside the file (named in #156, not
   filed).
-- **Picker order:** the default group is the file's first key, and the picker's sort
-  may put another first. The sort also puts `chrX`/`chrY` ahead of `chr1`. Both are
-  shared with `.sw`.
+- **Flat `.sw` picker order:** the default group is the file's first key, and the
+  flat sort puts `chrX`/`chrY` ahead of `chr1`. CNDB no longer uses it.
 - **`encodeproject.org/.../@@download/` links** are WAF-blocked from localhost and
   likely from Netlify previews (#155). The S3 location works from any origin.
 
 ## Deferred
 
-- #158 Two-level chromosome → replica picker. UI only: the session format is unchanged,
-  since the group key (the chain name) already names both.
 - #159 Live maps for CNDB ensembles.
 - #160 Open with the genome the caller names (geenee knows the assembly from ENCODE metadata).
 - #161 spacewalk-mcp / geenee: `load_ensemble` accepts `.cndb`.
