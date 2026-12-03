@@ -1,6 +1,6 @@
 // Pure helpers that translate a CNDB file's names and integers into Spacewalk's
 // terms. CNDBDatasource does the HDF5 reading; these do the bookkeeping, so it
-// can be tested without a file. See development-notes/cndb-support.md.
+// can be tested without a file. See development-notes/cndb.md.
 
 // A CNDB chain is named replica<N>_chr<C>. ENCODE's files carry no chromosome in
 // the Header, so the group name is the only place it is written down.

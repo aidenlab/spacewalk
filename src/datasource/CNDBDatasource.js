@@ -13,7 +13,7 @@ import { chromosomeFromEnsembleGroupKey, genomicExtentListFromPositions, frameNa
 // Reads a CNDB file (Nucleome Data Bank, HDF5). Same duck-typed surface as
 // SWBDatasource. Each replica<N>_chr<C> chain is an ensemble group; its frames
 // spatial_position/1..N are the traces. Single-point only.
-// See development-notes/cndb-support.md.
+// See development-notes/cndb.md.
 class CNDBDatasource {
 
     // Why live maps can't be made for this ensemble; undefined when they can
