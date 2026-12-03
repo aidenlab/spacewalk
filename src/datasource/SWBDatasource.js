@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import {openH5File} from 'hdf5-indexed-reader'
 import {FileUtils} from 'igv-utils'
 import { SpacewalkGlobals } from '../spacewalkGlobals.js'
-import {withSpinner} from "../utils/utils";
+import {withSpinner} from "../utils/utils.js";
 import { probe, KIND } from "../net/remoteResource.js"
 import {createBoundingBoxWithFlatXYZList, createCleanFlatXYZList, cullDuplicateXYZ} from "../utils/mathUtils.js"
 import { updateEnsembleGroupDisplay } from "../guiManager.js"
@@ -10,11 +10,6 @@ import { updateEnsembleGroupSelect } from "../spacewalkFileLoadWidgetServices.js
 import { resolveGenomeAssembly } from "./genomeAssembly.js"
 
 class SWBDatasource {
-
-    // Live contact and distance maps are built from a .sw ensemble's traces.
-    get supportsLiveMaps() {
-        return true
-    }
 
     dispose() {
         this.hdf5 = undefined

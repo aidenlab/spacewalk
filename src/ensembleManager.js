@@ -128,6 +128,11 @@ class EnsembleManager {
         return this.datasource.isPointCloud
     }
 
+    // Undefined when live maps can be made for the loaded ensemble.
+    get liveMapsUnavailableReason(){
+        return this.datasource.liveMapsUnavailableReason
+    }
+
     get locus(){
         if (this.datasource) {
             return this.datasource.locus

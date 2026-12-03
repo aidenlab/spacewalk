@@ -97,8 +97,9 @@ class LiveContactMapService {
             return
         }
 
-        if (false === this.ensembleManager.datasource.supportsLiveMaps) {
-            AlertSingleton.present('Live contact and distance maps are not available for CNDB ensembles yet.')
+        const unavailableReason = this.ensembleManager.liveMapsUnavailableReason
+        if (unavailableReason) {
+            AlertSingleton.present(unavailableReason)
             return
         }
 

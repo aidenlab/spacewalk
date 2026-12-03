@@ -16,10 +16,10 @@ import { chromosomeFromEnsembleGroupKey, genomicExtentListFromPositions, frameNa
 // See development-notes/cndb-support.md.
 class CNDBDatasource {
 
-    // CNDB live maps are deferred (#159): the frames may be one trajectory
-    // rather than independent samples, and no live_contact_map_vertices exist.
-    get supportsLiveMaps() {
-        return false
+    // Why live maps can't be made for this ensemble; undefined when they can
+    // (SWBDatasource leaves it undefined). CNDB live maps are deferred (#159).
+    get liveMapsUnavailableReason() {
+        return 'Live contact and distance maps are not available for CNDB ensembles yet: their frames may be steps of one simulation rather than independent traces, and a map built from them could mislead.'
     }
 
     get isPointCloud() {
@@ -112,11 +112,11 @@ class CNDBDatasource {
         return await withSpinner(async () => {
 
             const path = `${ this.currentEnsembleGroupKey }/spatial_position/${ frameNameForTraceIndex(i) }`
-            const str = `createTrace() - retrieve dataset: ${ path }`
-            console.time(str)
+            const timerLabel = `createTrace() - retrieve dataset: ${ path }`
+            console.time(timerLabel)
             const dataset = await this.hdf5.get(path)
             const numbers = await dataset.value
-            console.timeEnd(str)
+            console.timeEnd(timerLabel)
 
             this.currentTraceIndex = i
             this.currentGenomicExtentList = this.genomicExtentList
