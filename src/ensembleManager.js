@@ -3,6 +3,7 @@ import {FileUtils} from "igv-utils"
 import { includes } from "./utils/mathUtils.js"
 import {withSpinner} from "./utils/utils.js"
 import SWBDatasource from "./datasource/SWBDatasource.js"
+import CNDBDatasource from "./datasource/CNDBDatasource.js"
 
 class EnsembleManager {
 
@@ -11,6 +12,8 @@ class EnsembleManager {
         const extension = FileUtils.getExtension(url)
         if ('sw' === extension) {
             await this.loadDatasource(url, new SWBDatasource(), parseInt(traceKey), ensembleGroupKey)
+        } else if ('cndb' === extension) {
+            await this.loadDatasource(url, new CNDBDatasource(), parseInt(traceKey), ensembleGroupKey)
         } else if ('swt' === extension) {
             const message = 'Spacewalk no longer reads .swt files. Please convert your file to the .sw HDF5 format using swt2sw (https://github.com/turner/swt2sw) and try again.'
             console.warn(message)

@@ -5,15 +5,17 @@ import genomes from '../resources/genomes.json'
 // resolve an assembly without an IGV panel.
 const knownGenomeIDs = new Set(genomes.map(({ id }) => id))
 
-function resolveGenomeAssembly(headerGenome) {
+// fallback is the assembly to use when the header names none Spacewalk knows:
+// hg19 for .sw (historical), hg38 for CNDB (ENCODE's CNDB files are GRCh38).
+function resolveGenomeAssembly(headerGenome, fallback = 'hg19') {
 
     const genomeID = woollyMammothGenomeIDHack(headerGenome)
     if (knownGenomeIDs.has(genomeID)) {
         return genomeID
     }
 
-    console.warn(`Warning: Unrecognized genome ${ headerGenome || 'undefined' }`)
-    return 'hg19'
+    console.warn(`Warning: Unrecognized genome ${ headerGenome || 'undefined' }. Using ${ fallback }.`)
+    return fallback
 }
 
 function woollyMammothGenomeIDHack(str) {

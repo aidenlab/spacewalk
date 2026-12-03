@@ -9,11 +9,11 @@ This glossary is the project's canonical vocabulary. It defines *what terms mean
 ### The data
 
 **Ensemble**:
-A collection of traces loaded from a single `.sw` file — the unit of "what is currently loaded."
+A collection of traces loaded from a single `.sw` or **CNDB** file — the unit of "what is currently loaded."
 _Avoid_: dataset (Juicebox uses `dataset` for a Hi-C map, which is a different thing)
 
 **Ensemble group**:
-A named subset within a `.sw` file; one group is current at a time, selected by its key.
+A named subset within an ensemble file; one group is current at a time, selected by its key. In a **CNDB** file each chain (`replica<N>_chr<C>`) is an ensemble group.
 
 **Trace**:
 One measured 3D path through the genome — a single observation of the structure. An ensemble holds many.
@@ -31,7 +31,11 @@ A stretch of the genomic span with no genomic extent — data absent, or a defec
 The genomic span the loaded ensemble covers, as a whole.
 
 **`.sw`**:
-The HDF5 file format Spacewalk reads. The only supported format.
+Spacewalk's own HDF5 file format, and the one it is built around.
+
+**CNDB**:
+The Nucleome Data Bank format (`.cndb`, HDF5), used by ENCODE for simulated ("physical modeling") ensembles. Spacewalk reads it alongside `.sw`. Its frames are traces; each is a single point per genomic extent, never a point cloud. Live contact and distance maps are not made for a CNDB ensemble.
+_Avoid_: replica (as a domain term — it is only part of a CNDB group name for now)
 
 ### Coordinates
 

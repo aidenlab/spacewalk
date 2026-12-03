@@ -4,12 +4,17 @@ import {FileUtils} from 'igv-utils'
 import { SpacewalkGlobals } from '../spacewalkGlobals.js'
 import {withSpinner} from "../utils/utils";
 import { probe, KIND } from "../net/remoteResource.js"
-import {createBoundingBoxWithFlatXYZList, cullDuplicateXYZ} from "../utils/mathUtils.js"
+import {createBoundingBoxWithFlatXYZList, createCleanFlatXYZList, cullDuplicateXYZ} from "../utils/mathUtils.js"
 import { updateEnsembleGroupDisplay } from "../guiManager.js"
 import { updateEnsembleGroupSelect } from "../spacewalkFileLoadWidgetServices.js"
 import { resolveGenomeAssembly } from "./genomeAssembly.js"
 
 class SWBDatasource {
+
+    // Live contact and distance maps are built from a .sw ensemble's traces.
+    get supportsLiveMaps() {
+        return true
+    }
 
     dispose() {
         this.hdf5 = undefined
@@ -293,28 +298,6 @@ async function getGlobalGenomicExtentList(dataset) {
     }
 
     return { chromosome, genomicExtentList }
-}
-
-function createCleanFlatXYZList(numbers) {
-
-    const bbox = createBoundingBoxWithFlatXYZList(numbers)
-    const isMissingData = { x: bbox.centroid[ 0 ], y: bbox.centroid[ 1 ], z: bbox.centroid[ 2 ], isMissingData: true }
-
-    const list = []
-    for (let v = 0; v < numbers.length; v += 3) {
-
-        const [ x, y, z ] = numbers.slice(v, v + 3)
-
-        if ( [ x, y, z ].some(isNaN) ) {
-            // console.warn('is missing xyz value. will replace with centroid')
-            list.push(isMissingData)
-        } else {
-            list.push({ x, y, z, isMissingData: undefined })
-        }
-
-    }
-
-    return list
 }
 
 async function getEnsembleGroupKeys(hdf5) {

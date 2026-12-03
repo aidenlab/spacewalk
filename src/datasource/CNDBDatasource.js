@@ -1,0 +1,132 @@
+import * as THREE from 'three'
+import {openH5File} from 'hdf5-indexed-reader'
+import {FileUtils} from 'igv-utils'
+import { SpacewalkGlobals } from '../spacewalkGlobals.js'
+import {withSpinner} from "../utils/utils.js"
+import { probe, KIND } from "../net/remoteResource.js"
+import {createCleanFlatXYZList} from "../utils/mathUtils.js"
+import { updateEnsembleGroupDisplay } from "../guiManager.js"
+import { updateEnsembleGroupSelect } from "../spacewalkFileLoadWidgetServices.js"
+import { resolveGenomeAssembly } from "./genomeAssembly.js"
+import { chromosomeFromEnsembleGroupKey, genomicExtentListFromPositions, frameNameForTraceIndex } from "./cndb.js"
+
+// Reads a CNDB file (Nucleome Data Bank, HDF5). Same duck-typed surface as
+// SWBDatasource. Each replica<N>_chr<C> chain is an ensemble group; its frames
+// spatial_position/1..N are the traces. Single-point only.
+// See development-notes/cndb-support.md.
+class CNDBDatasource {
+
+    // CNDB live maps are deferred (#159): the frames may be one trajectory
+    // rather than independent samples, and no live_contact_map_vertices exist.
+    get supportsLiveMaps() {
+        return false
+    }
+
+    get isPointCloud() {
+        return false
+    }
+
+    dispose() {
+        this.hdf5 = undefined
+        this.header = undefined
+        this.ensembleGroupKeys = undefined
+    }
+
+    async load(path, ensembleGroupKey) {
+
+        SpacewalkGlobals.url = false === FileUtils.isFilePath(path) ? path : undefined
+
+        // Preflight a remote file, as SWBDatasource does: a definitive failure
+        // aborts with a clean RemoteError; a probe that can't connect falls
+        // through to the reader.
+        if (false === FileUtils.isFilePath(path)) {
+            const remoteError = await probe(path, { expect: 'hdf5' })
+            if (remoteError && KIND.NETWORK !== remoteError.kind) {
+                throw remoteError
+            }
+        }
+
+        // 64KB pages: ENCODE's CNDB _index is tens of MB; the reader's 2KB
+        // default would make that thousands of range requests.
+        const source = FileUtils.isFilePath(path) ? { file: path } : { url: path }
+        const hdf5 = await openH5File({ ...source, fetchSize: 65536, maxSize: 4_000_000 })
+
+        await withSpinner(async () => {
+
+            this.hdf5 = hdf5
+            const headerGroup = await hdf5.get('/Header')
+            this.header = await headerGroup.attrs
+
+            const keys = await hdf5.keys
+            this.ensembleGroupKeys = keys.filter(key => 'Header' !== key && '_index' !== key)
+
+            this.currentEnsembleGroupKey = ensembleGroupKey || this.ensembleGroupKeys[ 0 ]
+
+            await this.updateWithEnsembleGroupKey(this.currentEnsembleGroupKey)
+        })
+
+        if (this.ensembleGroupKeys.length > 1) {
+            updateEnsembleGroupSelect(this.ensembleGroupKeys)
+        }
+
+        return { sample: 'Unspecified Sample', genomeAssembly: resolveGenomeAssembly(this.header.genome, 'hg38') }
+    }
+
+    async updateWithEnsembleGroupKey(ensembleGroupKey) {
+
+        const dataset = await this.hdf5.get(`${ ensembleGroupKey }/genomic_position`)
+        this.genomicExtentList = genomicExtentListFromPositions(await dataset.value)
+
+        const chr = chromosomeFromEnsembleGroupKey(ensembleGroupKey) || this.header.chromosome
+        if (undefined === chr) {
+            console.warn(`CNDBDatasource - no chromosome in group name ${ ensembleGroupKey } or Header`)
+        }
+
+        this.locus =
+            {
+                chr,
+                genomicStart: this.genomicExtentList[ 0 ].startBP,
+                genomicEnd: this.genomicExtentList[ this.genomicExtentList.length - 1 ].endBP
+            }
+
+        console.log(`CNDBDatasource - chromosome ${ chr }`)
+
+        this.vertexListCount = undefined
+
+        updateEnsembleGroupDisplay(ensembleGroupKey)
+    }
+
+    async getVertexListCount() {
+
+        if (undefined === this.vertexListCount) {
+            const group = await this.hdf5.get(`${ this.currentEnsembleGroupKey }/spatial_position`)
+            const frameNames = await group.keys
+            this.vertexListCount = frameNames.length
+        }
+
+        return this.vertexListCount
+    }
+
+    async createTrace(i) {
+
+        return await withSpinner(async () => {
+
+            const path = `${ this.currentEnsembleGroupKey }/spatial_position/${ frameNameForTraceIndex(i) }`
+            const str = `createTrace() - retrieve dataset: ${ path }`
+            console.time(str)
+            const dataset = await this.hdf5.get(path)
+            const numbers = await dataset.value
+            console.timeEnd(str)
+
+            this.currentTraceIndex = i
+            this.currentGenomicExtentList = this.genomicExtentList
+
+            return createCleanFlatXYZList(numbers).map((xyz, index) => {
+                const { interpolant } = this.currentGenomicExtentList[ index ]
+                return { interpolant, xyz, drawUsage: THREE.StaticDrawUsage }
+            })
+        })
+    }
+}
+
+export default CNDBDatasource

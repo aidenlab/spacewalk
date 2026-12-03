@@ -49,7 +49,7 @@ class App {
         this.viewer = await assembleViewer({ canvasContainer, traceContainer, storage: localStorage });
         this.assignViewer(this.viewer);
 
-        // Enable drag-and-drop of .sw files onto the 3D viewer
+        // Enable drag-and-drop of .sw and .cndb files onto the 3D viewer
         this.initializeDragAndDrop(canvasContainer);
 
         // App chrome: navbar, hand loading, sessions, sharing
@@ -164,8 +164,8 @@ class App {
             if (!file) return
 
             const extension = file.name.split('.').pop().toLowerCase()
-            if (extension !== 'sw') {
-                console.warn(`Drag-and-drop: unsupported file type ".${extension}", expected ".sw"`)
+            if (extension !== 'sw' && extension !== 'cndb') {
+                console.warn(`Drag-and-drop: unsupported file type ".${extension}", expected ".sw" or ".cndb"`)
                 return
             }
 
