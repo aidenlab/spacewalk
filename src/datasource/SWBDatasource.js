@@ -65,10 +65,10 @@ class SWBDatasource {
         })
 
 
-        // Update the ensemble group select list with list of ensemble group keys, if more than one.
-        if (this.ensembleGroupKeys.length > 1) {
-            updateEnsembleGroupSelect(this.ensembleGroupKeys)
-        }
+        // Every load refills the ensemble-group picker, one group or many, so
+        // the previous file's groups (a CNDB file's two-level picker included)
+        // are never left behind.
+        updateEnsembleGroupSelect(this.ensembleGroupKeys)
 
         return { sample: 'Unspecified Sample', genomeAssembly: resolveGenomeAssembly(this.header.genome) }
     }
