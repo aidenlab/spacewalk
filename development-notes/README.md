@@ -54,6 +54,7 @@ lists, the archive, and generic git guides were removed.
 
 | Document | Status | When to read |
 |---|---|---|
+| [cndb-support.md](cndb-support.md) | Proposal | Before reading CNDB files again (#156): the parity-pass decisions, what changes, and what is deferred. |
 | [external-file-loading.md](external-file-loading.md) | Current | The `?file=` URL parameter and the `postMessage` protocol external tools (e.g. swtool) use to hand Spacewalk a file. The root README links here. |
 | [remote-sw-hosting.md](remote-sw-hosting.md) | Current | Before adding any remote `.sw` URL (Load From List, session JSONs, demos). Why the host matters for HDF5 range reads, and the jsDelivr compression trap. |
 | [cloudflare-storage/](cloudflare-storage/) | Current | The how-to for uploading `.sw` files to the R2 bucket, plus the Load From List JSON. |
