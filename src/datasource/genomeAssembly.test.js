@@ -19,12 +19,19 @@ describe('resolveGenomeAssembly', () => {
     it('warns and falls back to hg19 for an unknown genome', () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
         expect(resolveGenomeAssembly('notAGenome')).toBe('hg19')
-        expect(warn).toHaveBeenCalledWith('Warning: Unrecognized genome notAGenome')
+        expect(warn).toHaveBeenCalledWith('Warning: Unrecognized genome notAGenome. Using hg19.')
     })
 
     it('warns and falls back to hg19 for a missing genome', () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
         expect(resolveGenomeAssembly(undefined)).toBe('hg19')
-        expect(warn).toHaveBeenCalledWith('Warning: Unrecognized genome undefined')
+        expect(warn).toHaveBeenCalledWith('Warning: Unrecognized genome undefined. Using hg19.')
+    })
+
+    it('falls back to the assembly the caller names (CNDB: hg38)', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        expect(resolveGenomeAssembly(undefined, 'hg38')).toBe('hg38')
+        expect(warn).toHaveBeenCalledWith('Warning: Unrecognized genome undefined. Using hg38.')
+        expect(resolveGenomeAssembly('mm10', 'hg38')).toBe('mm10')
     })
 })

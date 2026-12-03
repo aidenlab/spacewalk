@@ -2,6 +2,7 @@ import { LiveContactMap } from 'hic-straw'
 import SpacewalkEventBus from '../spacewalkEventBus.js'
 import { buildLiveContactMapConfig } from './liveContactMapConfig.js'
 import { isHicMapLoaded } from './hicMapState.js'
+import AlertSingleton from '../widgets/alertSingleton.js'
 
 class LiveContactMapService {
 
@@ -93,6 +94,12 @@ class LiveContactMapService {
 
         if (!this.ensembleManager || !this.ensembleManager.locus) {
             console.warn('Cannot calculate live maps: no ensemble loaded')
+            return
+        }
+
+        const unavailableReason = this.ensembleManager.liveMapsUnavailableReason
+        if (unavailableReason) {
+            AlertSingleton.present(unavailableReason)
             return
         }
 
