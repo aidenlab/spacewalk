@@ -81,8 +81,9 @@ src/datasource/
 - **No live contact or distance maps.** A datasource that can't make them returns a
   `liveMapsUnavailableReason`; `SWBDatasource` leaves it undefined.
   `LiveContactMapService` reads it through `EnsembleManager` and presents it instead of
-  computing. Nothing checks the datasource's class. Open question: are the frames
-  independent samples or steps of one trajectory (#159)?
+  computing. Nothing checks the datasource's class. Not supported: the coordinates
+  are too big to map in the browser without subsampling frames (#159, closed; see
+  `.out-of-scope/cndb-live-contact-maps.md`).
 - **hg38 fallback.** ENCODE's CNDB files are GRCh38 and name no genome.
   `resolveGenomeAssembly(genome, fallback)` takes the fallback from the caller; `.sw`
   keeps hg19.
@@ -105,6 +106,5 @@ src/datasource/
 
 ## Deferred
 
-- #159 Live maps for CNDB ensembles.
 - #160 Open with the genome the caller names (geenee knows the assembly from ENCODE metadata).
 - #161 spacewalk-mcp / geenee: `load_ensemble` accepts `.cndb`.
