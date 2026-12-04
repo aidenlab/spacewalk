@@ -1,5 +1,9 @@
 # Spacewalk
 
+> **This repo feeds spacewalk-mcp.** Production's Spacewalk Viewer is built by
+> [spacewalk-mcp](https://github.com/aidenlab/spacewalk-mcp), from the Spacewalk commit it pins. After merging
+> to `main` and pushing, run `../spacewalk-mcp/scripts/ship.sh`. What to do in each repo: [SHIPPING.md](https://github.com/aidenlab/spacewalk-mcp/blob/main/SHIPPING.md).
+
 Spacewalk is an interactive 3D visualization application for super-resolution microscopy data. 
 Spacewalk supports integrated genomic analysis via a fully featured IGV genomics browser [igv.js](https://github.com/igvteam/igv.js) 
 and Juicebox Hi-C map viewer [juicebox.js](https://github.com/aidenlab/juicebox.js)
@@ -78,11 +82,6 @@ With the dev server running (`npm run dev`):
   [http://localhost:5173/viewer.html?file=https://pub-398373e8d1204c57beab2ae62ef6cc91.r2.dev/pointcloud/guy-nir-egfr.sw](http://localhost:5173/viewer.html?file=https://pub-398373e8d1204c57beab2ae62ef6cc91.r2.dev/pointcloud/guy-nir-egfr.sw)
 
 For a production build (`npm run build && npm run preview`), use port 4173.
-
-**Changing Spacewalk ships nothing to spacewalk-mcp by itself.** The production Viewer page is built by
-[spacewalk-mcp](https://github.com/aidenlab/spacewalk-mcp) from the Spacewalk commit named in its
-`viewer.pin`. Until that pin moves, production keeps the old Spacewalk. For what to do in each repo, see
-[When Spacewalk changes](https://github.com/aidenlab/spacewalk-mcp/blob/main/docs/when-spacewalk-changes.html).
 
 ## Development
 

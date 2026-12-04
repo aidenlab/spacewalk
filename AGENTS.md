@@ -16,4 +16,4 @@ Single-context: `CONTEXT.md` at the root plus `docs/adr/`, alongside the pre-exi
 
 ## spacewalk-mcp
 
-The production Viewer page (`viewer.html`) is built by `aidenlab/spacewalk-mcp` from the Spacewalk commit named in that repo's `viewer.pin`. A change here reaches production only after the pin moves there. This repo depends on spacewalk-mcp only through the version of `@aidenlab/spacewalk-remote` in `package.json`. What to do in each repo: https://github.com/aidenlab/spacewalk-mcp/blob/main/docs/when-spacewalk-changes.html
+This repo feeds `aidenlab/spacewalk-mcp`: production's Viewer page (`viewer.html`) is built from the Spacewalk commit that repo pins. A change here reaches production only after `../spacewalk-mcp/scripts/ship.sh` runs. What to do in each repo, including the npm publish of `@aidenlab/spacewalk-remote`: https://github.com/aidenlab/spacewalk-mcp/blob/main/SHIPPING.md
