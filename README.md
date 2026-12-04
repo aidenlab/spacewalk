@@ -79,6 +79,11 @@ With the dev server running (`npm run dev`):
 
 For a production build (`npm run build && npm run preview`), use port 4173.
 
+**Changing Spacewalk ships nothing to spacewalk-mcp by itself.** The production Viewer page is built by
+[spacewalk-mcp](https://github.com/aidenlab/spacewalk-mcp) from the Spacewalk commit named in its
+`viewer.pin`. Until that pin moves, production keeps the old Spacewalk. For what to do in each repo, see
+[When Spacewalk changes](https://github.com/aidenlab/spacewalk-mcp/blob/main/docs/when-spacewalk-changes.html).
+
 ## Development
 
 ### Requirements
