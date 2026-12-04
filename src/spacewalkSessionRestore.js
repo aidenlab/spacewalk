@@ -14,6 +14,11 @@ async function restoreSpacewalkSession({ sceneManager, ensembleIngestionControll
 
     const { url, traceKey, ensembleGroupKey, renderStyle, structureAppearance } = session
 
+    // The genome the ensemble opened with (#164), passed as the caller's genome:
+    // a recognized header genome still wins. Absent before #164; then, and for
+    // anything that is not a string, the datasource's fallback applies as before.
+    const genome = 'string' === typeof session.genome ? session.genome : undefined
+
     GUIManager.updateRenderStyleWidgetState(renderStyle)
 
     // Before ingesting: the new trace is built with it. A session written
@@ -22,7 +27,7 @@ async function restoreSpacewalkSession({ sceneManager, ensembleIngestionControll
     sceneManager.setStructureAppearance(appearance)
     GUIManager.updateStructureAppearanceWidgetState(appearance)
 
-    await ensembleIngestionController.ingestEnsemblePath(url, traceKey, ensembleGroupKey)
+    await ensembleIngestionController.ingestEnsemblePath(url, traceKey, ensembleGroupKey, genome)
 }
 
 export { restoreSpacewalkSession }

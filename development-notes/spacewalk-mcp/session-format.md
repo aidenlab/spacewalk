@@ -1,6 +1,6 @@
 # The `spacewalk` session block
 
-> **STATUS: Current (2026-10-29, #128, #129).** The shape of the `spacewalk` block of a Spacewalk
+> **STATUS: Current (2026-12-04, #128, #129, #164).** The shape of the `spacewalk` block of a Spacewalk
 > session, and of the snapshot URL that carries it to the viewer page. The full app writes the
 > block (`SessionService.spacewalkToJSON`); the full app reads it
 > (`SessionService.loadSpacewalkSession`, which adds panel visibility) and the viewer page reads it,
@@ -43,6 +43,7 @@ Code: `src/launchIntent.js` (parameters), `src/snapshot.js` (decoding), `src/vie
 ```json
 {
   "url": "https://…/ensemble.sw",
+  "genome": "hg38",
   "locus": { "chr": "chr21", "genomicStart": 28000071, "genomicEnd": 29949939 },
   "traceKey": "0",
   "ensembleGroupKey": "…",
@@ -64,7 +65,8 @@ Code: `src/launchIntent.js` (parameters), `src/snapshot.js` (decoding), `src/vie
 
 | Field | Meaning |
 |---|---|
-| `url` | The `.sw` file. Required; the spine of the restore. |
+| `url` | The `.sw` or `.cndb` file. Required; the spine of the restore. |
+| `genome` | The genome the ensemble opened with, as Spacewalk resolved it (a UCSC ID such as `hg38`, `mm10`). Optional. The reader passes it as the caller's genome: a genome the file's header names and Spacewalk recognizes still wins, so it only matters for a file whose header names none (CNDB). Absent, or not a string, the file's own fallback applies (hg38 for CNDB). Written since #164. |
 | `locus` | The ensemble's genomic span; applied to IGV and Juicebox after load. |
 | `traceKey` | The current trace's index, as a string. |
 | `ensembleGroupKey` | The current ensemble group. |

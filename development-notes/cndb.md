@@ -34,7 +34,7 @@ A `.cndb` is HDF5. As ENCODE writes it:
 Every CNDB trace is single-point (ball-and-stick or ribbon), never a point cloud.
 Because the group key is the chain name and the trace key is the zero-based index,
 sessions and share URLs carry CNDB exactly as they carry `.sw`. The session format
-did not change.
+gained one field, `genome` (#164).
 
 ## Where it lives
 
@@ -61,8 +61,15 @@ src/datasource/
   never sees it. `resolveGenomeAssembly(header.genome, 'hg38', genome)` takes, in
   order: a header genome Spacewalk recognizes, the caller's genome, hg38. An
   unknown caller genome falls back to hg38 with a warning that names it.
-  Not carried: Load URL, Load From List, local file, Dropbox, drag-and-drop,
-  session save/restore and the Room open on hg38 (session save/restore: #164).
+  Not carried: Load URL, Load From List, local file, Dropbox, drag-and-drop
+  and the Room open on hg38.
+- **Sessions keep the genome (#164):** `spacewalkToJSON` writes the resolved
+  `ensembleManager.genomeAssembly` as `spacewalk.genome`, and
+  `restoreSpacewalkSession` passes it back as the caller's genome, so a shared
+  CNDB reopens on the genome it opened with, and IGV agrees. A session written
+  before #164 has no `genome` and opens on hg38 as before. The Room builds its own
+  block from Room state, which names no genome; it opens on hg38 until
+  spacewalk-mcp carries one.
 - **GRC names:** `resolveGenomeAssembly` maps `GRCh38` → `hg38` and `GRCh37` →
   `hg19`, ignoring case, before checking the bundled genome list, for every load
   path and every format. Other names (ENCODE gives `hg19`, `mm10` as UCSC IDs)
@@ -124,5 +131,7 @@ src/datasource/
 
 ## Deferred
 
-- #164 A saved or shared session keeps the genome a CNDB ensemble opened with.
 - #161 spacewalk-mcp / geenee: `load_ensemble` accepts `.cndb`.
+- The Room names no genome: `drawEnsemble` builds its block from Room state, so a
+  non-hg38 CNDB opens on hg38 there. Needs a genome in spacewalk-mcp's Room state
+  first (not filed).
