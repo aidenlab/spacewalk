@@ -248,6 +248,11 @@ function createAndConfigureEnsembleGroupSelectModal(parentElement, ensembleGroup
 // CNDBDatasource calls this directly on load, as it did updateEnsembleGroupSelect.
 function updateReplicaPicker(replicaCatalog, currentEnsembleGroupKey) {
 
+    // The Viewer page has no Ensemble Group modal, so no picker to fill.
+    if (undefined === ensembleGroupPicker.flatElement) {
+        return
+    }
+
     ensembleGroupPicker.replicaCatalog = replicaCatalog
 
     ensembleGroupPicker.chromosomeSelect.innerHTML = ''
@@ -299,6 +304,11 @@ function setReplicaPickerCurrentGroup(ensembleGroupKey) {
 // updateEnsembleGroupDisplay() call in the same path (replaces the former
 // DidLoadSWBEnsembleGroup event, whose sole subscriber was this select).
 function updateEnsembleGroupSelect(ensembleGroupKeys) {
+
+    // The Viewer page has no Ensemble Group modal, so no picker to fill.
+    if (undefined === ensembleGroupPicker.flatElement) {
+        return
+    }
 
     ensembleGroupPicker.replicaCatalog = undefined
     ensembleGroupPicker.replicaElement.style.display = 'none'
