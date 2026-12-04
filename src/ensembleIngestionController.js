@@ -21,11 +21,13 @@ class EnsembleIngestionController {
         this.trackMaterialProvider = trackMaterialProvider
     }
 
-    async ingestEnsemblePath(url, traceKey, ensembleGroupKey) {
+    // genome: the assembly a caller names (#160). Only a CNDB ensemble, whose
+    // header names none, reads it. Optional.
+    async ingestEnsemblePath(url, traceKey, ensembleGroupKey, genome) {
         const { ensembleManager, sceneManager, colorRampMaterialProvider, genomicNavigator, trackMaterialProvider } = this
         sceneManager.isLoading = true
         try {
-            await ensembleManager.loadURL(url, traceKey, ensembleGroupKey)
+            await ensembleManager.loadURL(url, traceKey, ensembleGroupKey, genome)
 
             sceneManager.setupWithTrace(ensembleManager.currentTrace)
             sceneManager.configureRenderStyle(ensembleManager.isPointCloud === true ? PointCloud.renderStyle : GUIManager.getRenderStyleWidgetState())
