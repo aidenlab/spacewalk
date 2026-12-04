@@ -24,9 +24,10 @@ import {
 class CNDBDatasource {
 
     // Why live maps can't be made for this ensemble; undefined when they can
-    // (SWBDatasource leaves it undefined). CNDB live maps are deferred (#159).
+    // (SWBDatasource leaves it undefined). CNDB live maps are out of scope
+    // (#159): see .out-of-scope/cndb-live-contact-maps.md.
     get liveMapsUnavailableReason() {
-        return 'Live contact and distance maps are not available for CNDB ensembles yet: their frames may be steps of one simulation rather than independent traces, and a map built from them could mislead.'
+        return 'Live contact and distance maps are not available for CNDB ensembles: the ensemble is too large to build maps from in the browser.'
     }
 
     get isPointCloud() {
