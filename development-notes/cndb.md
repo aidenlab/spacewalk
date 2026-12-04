@@ -62,7 +62,7 @@ src/datasource/
   order: a header genome Spacewalk recognizes, the caller's genome, hg38. An
   unknown caller genome falls back to hg38 with a warning that names it.
   Not carried: Load URL, Load From List, local file, Dropbox, drag-and-drop,
-  session save/restore and the Room open on hg38.
+  session save/restore and the Room open on hg38 (session save/restore: #164).
 - **GRC names:** `resolveGenomeAssembly` maps `GRCh38` → `hg38` and `GRCh37` →
   `hg19`, ignoring case, before checking the bundled genome list, for every load
   path and every format. Other names (ENCODE gives `hg19`, `mm10` as UCSC IDs)
@@ -124,4 +124,5 @@ src/datasource/
 
 ## Deferred
 
+- #164 A saved or shared session keeps the genome a CNDB ensemble opened with.
 - #161 spacewalk-mcp / geenee: `load_ensemble` accepts `.cndb`.
