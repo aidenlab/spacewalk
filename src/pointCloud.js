@@ -9,11 +9,11 @@ class PointCloud {
 
     static renderStyle = 'render-style-point-cloud'
 
-    constructor ({ trace, pickHighlighter, deemphasizedColor, pointSizeBoundRadiusPercentage, pointOpacity, ensembleManager, igvPanel }) {
+    constructor ({ trace, pickHighlighter, deemphasizedColor, pointSizeBoundRadiusPercentage, pointOpacity, ensembleManager, materialProvider, sceneManager }) {
         this.pickHighlighter = pickHighlighter
+        this.sceneManager = sceneManager
         this.deemphasizedColor = deemphasizedColor
         this.ensembleManager = ensembleManager
-        this.igvPanel = igvPanel
 
         this.pointOpacity = pointOpacity ?? 0.375
         this.deemphasizedPointOpacity = 0.125/4
@@ -24,7 +24,7 @@ class PointCloud {
         const { radius } = EnsembleManager.getTraceBounds(trace)
 
         this.pointSizeBoundRadiusPercentage = pointSizeBoundRadiusPercentage
-        this.pointSize = undefined === this.pointSizeBoundRadiusPercentage ? Math.max(4, Math.floor(radius/16)) : this.pointSizeBoundRadiusPercentage * radius
+        this.pointSize = undefined === this.pointSizeBoundRadiusPercentage ? defaultPointSize(radius) : this.pointSizeBoundRadiusPercentage * radius
         document.querySelector('#spacewalk_ui_manager_pointcloud_point_size_label').innerHTML = `Point Size (${ Math.floor(this.pointSize)} nm)`
 
         this.material.size = this.pointSize
@@ -50,7 +50,7 @@ class PointCloud {
                 geometry.userData.colorAttribute = new THREE.Float32BufferAttribute(new Float32Array(xyz.length * 3), 3)
                 geometry.userData.colorAttribute.setUsage(drawUsage)
 
-                const rgb = this.igvPanel.materialProvider.colorForInterpolant(interpolant)
+                const rgb = materialProvider.colorForInterpolant(interpolant)
                 setGeometryColorAttribute(geometry.userData.colorAttribute.array, rgb)
                 geometry.setAttribute('color', geometry.userData.colorAttribute)
 
@@ -127,7 +127,7 @@ class PointCloud {
     /**
      * Render the shared highlight selection (region indices -> meshList[index]).
      * Indices with no mesh (gaps in the genomic extent) are skipped; empty
-     * selection clears. See development-notes/refactor-highlighting-redesign.md.
+     * selection clears. See development-notes/highlighting-participant-map.md.
      */
     renderHighlight(selection) {
         if (selection.length > 0) {
@@ -208,7 +208,26 @@ class PointCloud {
 
     updatePointSize(increment) {
 
-        this.pointSize = Math.max(4, this.pointSize + (increment < 0 ? -32 : 32))
+        this.showPointSize(Math.max(4, this.pointSize + (increment < 0 ? -32 : 32)))
+
+        const { radius } = EnsembleManager.getTraceBounds(this.ensembleManager.currentTrace)
+        this.pointSizeBoundRadiusPercentage = this.pointSize / radius
+        this.sceneManager.pointSizeBoundRadiusPercentage = this.pointSizeBoundRadiusPercentage
+    }
+
+    // The point size as a session holds it: undefined means derive one from the bounds.
+    setPointSizeBoundRadiusPercentage(percentage) {
+
+        if (percentage === this.pointSizeBoundRadiusPercentage) return
+
+        const { radius } = EnsembleManager.getTraceBounds(this.ensembleManager.currentTrace)
+        this.pointSizeBoundRadiusPercentage = percentage
+        this.showPointSize(undefined === percentage ? defaultPointSize(radius) : percentage * radius)
+    }
+
+    showPointSize(pointSize) {
+
+        this.pointSize = pointSize
         document.querySelector('#spacewalk_ui_manager_pointcloud_point_size_label').innerHTML = `Point Size (${ Math.floor(this.pointSize)} nm)`
 
         this.material.size = this.pointSize
@@ -216,21 +235,28 @@ class PointCloud {
 
         this.deemphasizedMaterial.size = this.pointSize
         this.deemphasizedMaterial.needsUpdate = true
-
-        const { radius } = EnsembleManager.getTraceBounds(this.ensembleManager.currentTrace)
-        this.pointSizeBoundRadiusPercentage = this.pointSize / radius
     }
 
     updatePointTransparency(increment) {
 
-        this.pointOpacity += (increment < 0 ? -1 : 1) * (10 / 100) * this.pointOpacity
-        this.pointOpacity = clamp(1/10, 9/10, this.pointOpacity)
+        this.setPointOpacity(clamp(this.pointOpacity + (increment < 0 ? -1 : 1) * (10 / 100) * this.pointOpacity, 1/10, 9/10))
+    }
+
+    setPointOpacity(pointOpacity) {
+
+        this.pointOpacity = pointOpacity
 
         this.material.opacity = this.pointOpacity
         this.material.alphaTest = this.pointOpacity/2
         this.material.needsUpdate = true
+
+        this.sceneManager.pointOpacity = this.pointOpacity
     }
 
+}
+
+function defaultPointSize(radius) {
+    return Math.max(4, Math.floor(radius/16))
 }
 
 function getPositionArray(meshes){

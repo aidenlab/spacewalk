@@ -1,0 +1,260 @@
+// The viewer-only page (viewer.html): the 3D viewer fills the window and
+// resizes with it. Layered over app.scss, which places the viewer as a
+// draggable, resizable panel in the full app.
+
+@use "color";
+
+$spacewalk-viewer-page-bar-height: 32px;
+$spacewalk-viewer-page-ramp-width: 48px;
+
+// The Room indicator's colours, the Juicebox and IGV viewers' own.
+$room-indicator-off-colour: #8c959f;
+$room-indicator-amber-colour: #d4a72c;
+$room-indicator-green-colour: #2da44e;
+$room-indicator-red-colour: #cf222e;
+
+body.spacewalk-viewer-page {
+
+  overflow: hidden;
+
+  #spacewalk-threejs-container {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+
+  // The top bar is the toolbar (see viewer.html): no grip and no dragging here.
+  #spacewalk-threejs-drag-container.spacewalk-viewer-toolbar {
+    flex: 0 0 $spacewalk-viewer-page-bar-height;
+    height: $spacewalk-viewer-page-bar-height;
+    cursor: default;
+
+    // Equal side columns keep the trace select centered in the bar, and always
+    // leave room for the home button.
+    display: grid;
+    grid-template-columns: minmax(24px, 1fr) auto minmax(24px, 1fr);
+    gap: 4px;
+    padding: 0 4px;
+    box-sizing: border-box;
+    min-width: 0;
+
+    // Lighter than the full app's bar (app.scss), which is unchanged.
+    background-color: rgba(0, 0, 0, 0.08);
+
+    // In the full app the home button floats at the bar's right edge; here it
+    // takes its place in the row.
+    #spacewalk-threejs-home-button {
+      position: static;
+      transform: none;
+      grid-column: 3;
+      justify-self: end;
+    }
+  }
+
+  // The Room indicator takes the bar's left column, opposite ⌂. The text gives way
+  // to an ellipsis before it can reach the trace select; the dot always stays.
+  .room-indicator {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-left: 4px;
+
+    &__dot {
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: $room-indicator-off-colour;
+    }
+
+    // Written out: nested under body.spacewalk-viewer-page, `&--joined &__dot` would repeat the body.
+    &.room-indicator--connecting .room-indicator__dot {
+      background: $room-indicator-amber-colour;
+    }
+
+    &.room-indicator--joined .room-indicator__dot {
+      background: $room-indicator-green-colour;
+    }
+
+    &.room-indicator--ended .room-indicator__dot {
+      background: $room-indicator-red-colour;
+    }
+
+    &__text {
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      font-size: 12px;
+      color: color.$spacewalk_tungsten;
+    }
+  }
+
+  .spacewalk-viewer-toolbar-button {
+    flex: 0 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 24px;
+    height: 24px;
+    padding: 0;
+
+    background: transparent;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background-color: rgba(0, 0, 0, 0.1);
+
+      i {
+        color: black;
+      }
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.4;
+    }
+  }
+
+  .spacewalk-viewer-toolbar-trace-select {
+    grid-column: 2;
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 2px;
+
+    input {
+      flex: 0 1 auto;
+      width: 10em;
+      min-width: 4em;
+      height: 22px;
+      padding: 0 4px;
+
+      font-size: 12px;
+      text-align: center;
+      color: #333;
+
+      background-color: rgba(255, 255, 255, 0.6);
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      border-radius: 4px;
+
+      &:focus {
+        outline: none;
+        background-color: white;
+        border-color: rgba(0, 0, 0, 0.35);
+      }
+    }
+  }
+
+  // Sized by the window, not by the user: no resize corner, no borders.
+  #spacewalk-threejs-trace-navigator-container {
+    flex: 1 1 auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    border: none;
+    resize: none;
+    overflow: hidden;
+  }
+
+  // The ☰ and the widget panel are overlays inside the viewer (see viewer.html):
+  // positioned against it, so they never take space from the canvas.
+  #spacewalk-threejs-settings-button-container {
+    z-index: 1024;
+    top: $spacewalk-viewer-page-bar-height + 8px;
+    left: 8px;
+  }
+
+  // The ⚙ mirrors the ☰ across the canvas, stopping short of the trace navigator.
+  #spacewalk-viewer-settings-button-container {
+    z-index: 1024;
+    position: absolute;
+    top: $spacewalk-viewer-page-bar-height + 8px;
+    right: $spacewalk-viewer-page-ramp-width + 8px;
+
+    // Larger than the ☰'s fa-lg, for a gear's lighter visual weight. The line
+    // height keeps the button the ☰'s height.
+    i {
+      color: color.$spacewalk_aluminum;
+      display: block;
+      font-size: 1.5em;
+      line-height: 16px;
+    }
+
+    i:hover {
+      cursor: pointer;
+      color: color.$spacewalk_iron;
+    }
+  }
+
+  // Fits a narrow or short window: never wider than the viewer, and scrolls
+  // rather than running off the bottom. The color-ramp menus are fixed-position
+  // (viewer.html) so the scrolling panel doesn't clip them.
+  #spacewalk_ui_manager_panel.card {
+    top: $spacewalk-viewer-page-bar-height + 48px;
+    left: 8px;
+    max-width: calc(100% - 16px);
+    max-height: calc(100% - #{$spacewalk-viewer-page-bar-height + 48px + 8px});
+    overflow-y: auto;
+  }
+
+  // The settings overlay floats under the ⚙, its right edge aligned with it, never
+  // wider than the viewer. It doesn't scroll: four rows fit any usable window,
+  // and a scrolling overlay would clip the color picker's popup.
+  // Not a .card: that class is the full app's panel template (parked off-screen, 512px square).
+  ul#spacewalk-settings-dropdown {
+    z-index: 2048;
+    position: absolute;
+    top: $spacewalk-viewer-page-bar-height + 48px;
+    right: $spacewalk-viewer-page-ramp-width + 8px;
+    max-width: calc(100% - #{$spacewalk-viewer-page-ramp-width + 16px});
+
+    margin: 0;
+    padding: 8px;
+    list-style: none;
+
+    background-color: #f8f9fa;
+    border: 1px solid rgba(0, 0, 0, 0.175);
+    border-radius: 6px;
+
+    li.spacewalk-colorpicker-li {
+      padding: 4px 0;
+
+      .input-group {
+        flex-wrap: nowrap;
+      }
+
+      // The label takes what width there is; the checkbox and swatch keep theirs.
+      .input-group-text:nth-child(2) {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+
+      [data-colorpicker] {
+        flex: 0 0 36px;
+        cursor: pointer;
+      }
+    }
+
+    // The background row has no visibility toggle: its label is not clickable.
+    li:first-child .input-group-text:nth-child(2) {
+      cursor: default;
+    }
+  }
+}

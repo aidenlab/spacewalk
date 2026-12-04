@@ -3,9 +3,9 @@ import {BGZip} from 'igv-utils'
 import Panel from './panel.js'
 import { shortenURL } from "./share/shareHelper.js"
 import { SpacewalkGlobals } from './spacewalkGlobals.js'
-import GUIManager from "./guiManager.js"
 import { presentResourceError, presentResourceErrors } from "./widgets/presentResourceError.js"
 import { isHicMapLoaded } from "./juicebox/hicMapState.js"
+import { restoreSpacewalkSession } from "./spacewalkSessionRestore.js"
 
 class SessionService {
 
@@ -90,6 +90,10 @@ class SessionService {
 
     async loadIGVSession(spacewalk, igv) {
 
+        // IGV follows the ensemble load as a listener; let its genome swap
+        // settle, or loadSession below races loadGenome.
+        await this.igvPanel.pendingEnsembleFollow
+
         // Clearing is unconditional, and has to happen before the early return
         // below: a session carrying no IGV state still has to purge whatever
         // the previous session left behind, or those tracks survive the restore.
@@ -119,28 +123,19 @@ class SessionService {
 
     async loadSpacewalkSession(session) {
 
-        const {
-            url,
-            traceKey,
-            ensembleGroupKey,
-            renderStyle,
-            panelVisibility,
-        } = session
-
-        GUIManager.updateRenderStyleWidgetState(renderStyle)
+        const { url, panelVisibility } = session
 
         // Restore saved panel visibility before ingesting. setState only
         // presents/dismisses panels from the saved flags — it's independent of
         // the ensemble — and ingestEnsemblePath now posts DidLoadEnsembleFile
         // itself, so panel visibility must be settled before that fires.
         //
-        // TODO: Gnomon, ground plane, scale bars, and background color are now
-        // managed by SettingsManager (localStorage). Session values are ignored
-        // during testing of the new settings approach.
+        // Gnomon, ground plane, and background color are viewer settings
+        // (viewerSettings.js), kept beside the session. Session values are ignored.
         Panel.setState(panelVisibility)
 
         try {
-            await this.ensembleIngestionController.ingestEnsemblePath(url, traceKey, ensembleGroupKey)
+            await restoreSpacewalkSession(this, session)
         } catch (error) {
             presentResourceError(error, { what: 'the Spacewalk ensemble', url })
             throw error
@@ -214,15 +209,19 @@ class SessionService {
 
         const spacewalk = { url: SpacewalkGlobals.url }
 
+        // The resolved genome, so a CNDB opened with a caller's genome reopens on it (#164).
+        spacewalk.genome = this.ensembleManager.genomeAssembly
+
         spacewalk.locus = { ...this.ensembleManager.locus }
         spacewalk.traceKey = this.ensembleManager.currentIndex.toString()
         spacewalk.ensembleGroupKey = this.ensembleManager.datasource.currentEnsembleGroupKey
         spacewalk.igvPanelState = this.igvPanel.getSessionState()
         spacewalk.renderStyle = this.sceneManager.renderStyle
+        spacewalk.structureAppearance = this.sceneManager.structureAppearance
         spacewalk.panelVisibility = Panel.toJSON()
 
-        // TODO: Gnomon, ground plane, scale bars, and background color are now
-        // managed by SettingsManager (localStorage). No longer saved to session files.
+        // Gnomon, ground plane, and background color are viewer settings
+        // (viewerSettings.js), kept beside the session — not saved to session files.
 
         spacewalk.cameraLightingRig = this.cameraLightingRig.getState()
 

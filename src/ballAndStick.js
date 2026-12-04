@@ -7,6 +7,7 @@ import ConvexHull from "./utils/convexHull.js"
 import {getPositionArrayWithTrace} from "./utils/utils.js"
 import { removeAndDisposeFromScene, disposeGeometry, disposeMaterial } from './utils/disposalUtils.js'
 import { spacewalkConfig } from "./spacewalk-config.js"
+import { RADIUS_LADDER_LENGTH } from "./structureAppearance.js"
 
 const stickTesselation = { length: 2, radial: 8 }
 
@@ -14,13 +15,12 @@ class BallAndStick {
 
     static renderStyle = 'render-style-ball-stick'
 
-    constructor ({ trace, pickHighlighter, stickMaterial, isStickVisible, ballRadiusIndex, stickRadiusIndex, ensembleManager, igvPanel, sceneManager }) {
+    constructor ({ trace, pickHighlighter, stickMaterial, isStickVisible, ballRadiusIndex, stickRadiusIndex, ensembleManager, materialProvider, sceneManager }) {
 
         this.pickHighlighter = pickHighlighter
         this.stickMaterial = stickMaterial
         this.isStickVisible = isStickVisible
         this.ensembleManager = ensembleManager
-        this.igvPanel = igvPanel
         this.sceneManager = sceneManager
 
         // Build geometry from trace
@@ -37,7 +37,7 @@ class BallAndStick {
         this.ballRadiusIndex = ballRadiusIndex === undefined
             ? Math.floor(this.ballRadiusTable.length / 2)
             : clamp(ballRadiusIndex, 0, this.ballRadiusTable.length - 1)
-        this.balls = this.createBalls(trace, igvPanel.materialProvider, this.ballRadiusTable[this.ballRadiusIndex])
+        this.balls = this.createBalls(trace, materialProvider, this.ballRadiusTable[this.ballRadiusIndex])
 
         // Wire up the highlighter to our balls mesh
         this.pickHighlighter.setBalls(this.balls)
@@ -49,7 +49,7 @@ class BallAndStick {
 
     /**
      * Render the shared highlight selection (region indices == ball instanceIds).
-     * Empty selection clears. See development-notes/refactor-highlighting-redesign.md.
+     * Empty selection clears. See development-notes/highlighting-participant-map.md.
      */
     renderHighlight(selection) {
         // Skip entries with no index (a gap-dwelling locator carries only an
@@ -289,11 +289,10 @@ class BallAndStick {
 
 function generateRadiusTable(defaultRadius) {
 
-    const radiusTableLength = 11;
     const radiusTable = [];
 
-    for (let i = 0; i < radiusTableLength; i++) {
-        const interpolant = i / (radiusTableLength - 1);
+    for (let i = 0; i < RADIUS_LADDER_LENGTH; i++) {
+        const interpolant = i / (RADIUS_LADDER_LENGTH - 1);
         const radius = lerp(0.5 * defaultRadius, 2.0 * defaultRadius, interpolant);
         radiusTable.push(radius);
     }

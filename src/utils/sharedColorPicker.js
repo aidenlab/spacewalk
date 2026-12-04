@@ -39,8 +39,6 @@ function register(container, initialColor, getColor, setColor) {
             const [b] = tail.split(')')
 
             setColor(rgb255ToThreeJSColor(parseInt(r), parseInt(g), parseInt(b)))
-
-            document.dispatchEvent(new Event('spacewalk-settings-changed'))
         }
 
         p.movePopup({ parent: container, color: [currentRGB.r, currentRGB.g, currentRGB.b, 1] }, true)
@@ -52,4 +50,9 @@ function updateSwatch(container, threeJSColor) {
     container.style.backgroundColor = rgb255String(rgb)
 }
 
-export { register, updateSwatch }
+// True when the element sits inside the open color picker's popup
+function isInColorPicker(element) {
+    return null !== element?.closest?.('.picker_wrapper')
+}
+
+export { register, updateSwatch, isInColorPicker }

@@ -3,26 +3,27 @@ import {FileUtils} from "igv-utils"
 import { includes } from "./utils/mathUtils.js"
 import {withSpinner} from "./utils/utils.js"
 import SWBDatasource from "./datasource/SWBDatasource.js"
+import CNDBDatasource from "./datasource/CNDBDatasource.js"
 
 class EnsembleManager {
 
-    constructor () {
-        this.igvPanel = null
-    }
-
-    wireDependencies({ igvPanel }) {
-        this.igvPanel = igvPanel
-    }
-
-    async loadURL(url, traceKey, ensembleGroupKey) {
+    async loadURL(url, traceKey, ensembleGroupKey, genome) {
 
         const extension = FileUtils.getExtension(url)
         if ('sw' === extension) {
-            await this.loadDatasource(url, new SWBDatasource({ igvPanel: this.igvPanel }), parseInt(traceKey), ensembleGroupKey)
+            await this.loadDatasource(url, new SWBDatasource(), parseInt(traceKey), ensembleGroupKey)
+        } else if ('cndb' === extension) {
+            await this.loadDatasource(url, new CNDBDatasource(), parseInt(traceKey), ensembleGroupKey, genome)
         } else if ('swt' === extension) {
             const message = 'Spacewalk no longer reads .swt files. Please convert your file to the .sw HDF5 format using swt2sw (https://github.com/turner/swt2sw) and try again.'
             console.warn(message)
             throw new Error(message)
+        } else {
+            // Without this, an unrecognized path loads nothing and the caller
+            // crashes on the missing datasource. A common way in: pasting a
+            // Spacewalk page URL (…/?file=…) into Load URL — the query is
+            // stripped before the extension is read.
+            throw new Error('Spacewalk opens .sw and .cndb files. Give the URL of the file itself, not of a Spacewalk page.')
         }
 
     }
@@ -43,9 +44,9 @@ class EnsembleManager {
         })
     }
 
-    async loadDatasource(path, datasource, index, ensembleGroupKey) {
+    async loadDatasource(path, datasource, index, ensembleGroupKey, genome) {
 
-        const { sample, genomeAssembly } = await withSpinner(() => datasource.load(path, ensembleGroupKey))
+        const { sample, genomeAssembly } = await withSpinner(() => datasource.load(path, ensembleGroupKey, genome))
 
         this.sample = sample
         this.genomeAssembly = genomeAssembly
@@ -131,6 +132,11 @@ class EnsembleManager {
 
     get isPointCloud(){
         return this.datasource.isPointCloud
+    }
+
+    // Undefined when live maps can be made for the loaded ensemble.
+    get liveMapsUnavailableReason(){
+        return this.datasource.liveMapsUnavailableReason
     }
 
     get locus(){

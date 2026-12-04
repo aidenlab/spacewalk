@@ -11,6 +11,9 @@ import {appleCrayonColorThreeJS, highlightColor} from "./utils/colorUtils.js"
 import BallHighlighter from "./ballHighlighter.js"
 import PointCloudHighlighter from "./pointCloudHighlighter.js"
 import HighlightController from "./highlightController.js"
+import { spacewalkConfig } from "./spacewalk-config.js"
+import { defaultColormapName } from "./utils/colorMapManager.js"
+import { readStructureAppearance } from "./structureAppearance.js"
 
 class SceneManager {
 
@@ -20,8 +23,12 @@ class SceneManager {
         this.ensembleManager = ensembleManager;
         this.cameraLightingRig = cameraLightingRig;
         this.sceneFixtures = sceneFixtures;
-        this.igvPanel = null;
         this.isLoading = false;
+
+        // The viewer owns the current material provider. The color ramp is the
+        // default; a companion (IGV's checked tracks, in the full app) plugs a
+        // different provider in through setMaterialProvider() — the signal port.
+        this.materialProvider = colorRampMaterialProvider;
 
         // Transient visualization objects — null when no model loaded
         this.ballAndStick = null
@@ -29,19 +36,22 @@ class SceneManager {
         this.ribbon = null
 
         // Persistent state that survives across model loads.
-        // Highlighters are created later via createHighlighters() once igvPanel
-        // and genomicNavigator exist — they aren't constructed at app boot.
+        // Highlighters are created later via createHighlighters() once
+        // genomicNavigator exists — they aren't constructed at app boot.
         this.ballHighlighter = null
         this.pointCloudHighlighter = null
 
         // Phase 1 (shadow mode) single source of truth for the highlight
         // selection. Producers report here; nothing renders from it yet.
-        // See development-notes/refactor-highlighting-redesign.md.
+        // See development-notes/highlighting-participant-map.md.
         this.highlightController = new HighlightController()
 
         this.stickMaterial = new THREE.MeshPhongMaterial({ color: appleCrayonColorThreeJS('aluminum') })
         this.stickMaterial.side = THREE.DoubleSide
         this.deemphasizedColor = appleCrayonColorThreeJS('magnesium')
+        // Structure appearance (see structureAppearance.js) that survives across
+        // model loads. The visualizations write their changes back here as they
+        // make them; undefined radius indices and point size mean "not chosen yet".
         this.isStickVisible = true
         this.ballRadiusIndex = undefined
         this.stickRadiusIndex = undefined
@@ -52,13 +62,12 @@ class SceneManager {
         SpacewalkEventBus.globalBus.subscribe('DidChangeColorMap', this);
     }
 
-    wireDependencies({ igvPanel }) {
-        this.igvPanel = igvPanel
-    }
-
-    createHighlighters({ ensembleManager, igvPanel, genomicNavigator }) {
-        this.ballHighlighter = new BallHighlighter(highlightColor, { ensembleManager, igvPanel })
-        this.pointCloudHighlighter = new PointCloudHighlighter({ ensembleManager, igvPanel })
+    createHighlighters({ ensembleManager, genomicNavigator }) {
+        // Highlighters restore un-highlighted color from whatever provider is
+        // current at the time, so they read it live rather than capture it.
+        const getMaterialProvider = () => this.materialProvider
+        this.ballHighlighter = new BallHighlighter(highlightColor, { ensembleManager, getMaterialProvider })
+        this.pointCloudHighlighter = new PointCloudHighlighter({ ensembleManager, getMaterialProvider })
 
         // The navigator strip renders from the shared selection, independent of
         // render style.
@@ -93,8 +102,8 @@ class SceneManager {
             }
 
         } else if ('DidChangeColorMap' === type) {
-            if (this.igvPanel.materialProvider === this.colorRampMaterialProvider) {
-                this.updateMaterialProvider(this.colorRampMaterialProvider)
+            if (this.materialProvider === this.colorRampMaterialProvider) {
+                this.setMaterialProvider(this.colorRampMaterialProvider)
             }
         }
 
@@ -113,7 +122,7 @@ class SceneManager {
 
     setupWithTrace(trace) {
 
-        const { scene, ensembleManager, igvPanel, cameraLightingRig, sceneFixtures } = this
+        const { scene, ensembleManager, materialProvider, cameraLightingRig, sceneFixtures } = this
 
         this.background = scene.background
         this.purgeScene()
@@ -126,11 +135,12 @@ class SceneManager {
                 pointSizeBoundRadiusPercentage: this.pointSizeBoundRadiusPercentage,
                 pointOpacity: this.pointOpacity,
                 ensembleManager,
-                igvPanel
+                materialProvider,
+                sceneManager: this
             })
             this.pointCloud.addToScene(scene)
         } else {
-            this.ribbon = new Ribbon(trace, { ensembleManager, igvPanel })
+            this.ribbon = new Ribbon(trace, { ensembleManager, materialProvider })
             this.ribbon.addToScene(scene)
 
             this.ballAndStick = new BallAndStick({
@@ -141,7 +151,7 @@ class SceneManager {
                 ballRadiusIndex: this.ballRadiusIndex,
                 stickRadiusIndex: this.stickRadiusIndex,
                 ensembleManager,
-                igvPanel,
+                materialProvider,
                 sceneManager: this
             })
             this.ballAndStick.addToScene(scene)
@@ -162,15 +172,14 @@ class SceneManager {
 
     rebuildTraceGeometry() {
 
-        const { scene, ensembleManager, igvPanel } = this
-
-        if (ensembleManager.isPointCloud) return
+        const { scene, ensembleManager, materialProvider } = this
 
         const trace = ensembleManager.currentTrace
         if (!trace) return
 
+        if (ensembleManager.isPointCloud) return
+
         if (this.ballAndStick) {
-            this.isStickVisible = this.ballAndStick.isStickVisible
             this.ballAndStick.dispose()
             this.ballAndStick = null
         }
@@ -179,7 +188,7 @@ class SceneManager {
             this.ribbon = null
         }
 
-        this.ribbon = new Ribbon(trace, { ensembleManager, igvPanel })
+        this.ribbon = new Ribbon(trace, { ensembleManager, materialProvider })
         this.ribbon.addToScene(scene)
 
         this.ballAndStick = new BallAndStick({
@@ -190,7 +199,7 @@ class SceneManager {
             ballRadiusIndex: this.ballRadiusIndex,
             stickRadiusIndex: this.stickRadiusIndex,
             ensembleManager,
-            igvPanel,
+            materialProvider,
             sceneManager: this
         })
         this.ballAndStick.addToScene(scene)
@@ -217,6 +226,82 @@ class SceneManager {
         this.renderStyle = renderStyle
     }
 
+    /**
+     * Structure appearance as the session writes it. Radius indices not chosen
+     * yet are the ladder midpoint, which is where BallAndStick starts them.
+     */
+    get structureAppearance() {
+        return readStructureAppearance({
+            ballRadiusIndex: this.ballRadiusIndex,
+            stickRadiusIndex: this.stickRadiusIndex,
+            sticksVisible: this.isStickVisible,
+            pointSizeRadiusFraction: this.pointSizeBoundRadiusPercentage,
+            pointOpacity: this.pointOpacity,
+            colorRamp: this.colorRampMaterialProvider.colorMapName,
+            isCircular: spacewalkConfig.isCircular === true,
+        })
+    }
+
+    /**
+     * Adopt a structure appearance for the next trace built. Session restore calls
+     * this before ingesting, which rebuilds the structure; it does not redraw the
+     * structure on screen now.
+     */
+    setStructureAppearance({ ballRadiusIndex, stickRadiusIndex, sticksVisible, pointSizeRadiusFraction, pointOpacity, colorRamp, isCircular }) {
+        this.ballRadiusIndex = ballRadiusIndex
+        this.stickRadiusIndex = stickRadiusIndex
+        this.isStickVisible = sticksVisible
+        this.pointSizeBoundRadiusPercentage = pointSizeRadiusFraction ?? undefined
+        this.pointOpacity = pointOpacity
+        spacewalkConfig.isCircular = isCircular
+
+        // An unknown ramp (from another build's registry) falls back to the default.
+        const known = this.colorRampMaterialProvider.colorMapManager?.dictionary?.[ colorRamp ]
+        this.colorRampMaterialProvider.setColorMapName(known ? colorRamp : defaultColormapName)
+    }
+
+    /**
+     * Adopt a structure appearance and show it on the structure already built, changing
+     * only what differs. The way to change appearance when not about to rebuild.
+     */
+    applyStructureAppearance(appearance) {
+
+        const wasCircular = spacewalkConfig.isCircular === true
+
+        this.setStructureAppearance(appearance)
+
+        const { ballAndStick, pointCloud } = this
+
+        if (ballAndStick) {
+            const { ballRadiusIndex, stickRadiusIndex, sticksVisible } = appearance
+            if (ballRadiusIndex !== ballAndStick.ballRadiusIndex) {
+                ballAndStick.updateBallRadius(ballRadiusIndex - ballAndStick.ballRadiusIndex)
+            }
+            if (stickRadiusIndex !== ballAndStick.stickRadiusIndex) {
+                ballAndStick.updateStickRadius(stickRadiusIndex - ballAndStick.stickRadiusIndex)
+            }
+            ballAndStick.setStickVisibility(sticksVisible)
+        }
+
+        if (pointCloud) {
+            pointCloud.setPointSizeBoundRadiusPercentage(this.pointSizeBoundRadiusPercentage)
+            if (appearance.pointOpacity !== pointCloud.pointOpacity) {
+                pointCloud.setPointOpacity(appearance.pointOpacity)
+            }
+        }
+
+        if (wasCircular !== appearance.isCircular) {
+            this.rebuildTraceGeometry()
+        }
+    }
+
+    // Held here even when no ball-and-stick is built (ribbon, point cloud), so the
+    // switch is never lost and the session writes what the switch shows.
+    setStickVisibility(visible) {
+        this.isStickVisible = visible
+        this.ballAndStick?.setStickVisibility(visible)
+    }
+
     toJSON() {
         const { r, g, b } = this.scene.background
         return  { r, g, b }
@@ -227,15 +312,6 @@ class SceneManager {
      }
 
     purgeScene() {
-
-        // Capture persistent state from outgoing visualization objects before disposal
-        if (this.pointCloud) {
-            this.pointSizeBoundRadiusPercentage = this.pointCloud.pointSizeBoundRadiusPercentage
-            this.pointOpacity = this.pointCloud.pointOpacity
-        }
-        if (this.ballAndStick) {
-            this.isStickVisible = this.ballAndStick.isStickVisible
-        }
 
         // Dispose visualization objects
         if (this.ballAndStick) {
@@ -268,7 +344,13 @@ class SceneManager {
         this.ribbon?.renderLoopHelper()
     }
 
-    updateMaterialProvider(materialProvider) {
+    /**
+     * The signal port: make `materialProvider` current and recolor the 3D
+     * structure with it. The navigator strip repaints from `this.materialProvider`
+     * on its own repaint().
+     */
+    setMaterialProvider(materialProvider) {
+        this.materialProvider = materialProvider
         this.ribbon?.updateMaterialProvider(materialProvider)
         this.ballAndStick?.updateMaterialProvider(materialProvider)
         this.pointCloud?.updateMaterialProvider(materialProvider)

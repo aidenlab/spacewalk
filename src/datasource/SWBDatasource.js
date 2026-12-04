@@ -2,17 +2,14 @@ import * as THREE from 'three'
 import {openH5File} from 'hdf5-indexed-reader'
 import {FileUtils} from 'igv-utils'
 import { SpacewalkGlobals } from '../spacewalkGlobals.js'
-import {withSpinner} from "../utils/utils";
+import {withSpinner} from "../utils/utils.js";
 import { probe, KIND } from "../net/remoteResource.js"
-import {createBoundingBoxWithFlatXYZList, cullDuplicateXYZ} from "../utils/mathUtils.js"
+import {createBoundingBoxWithFlatXYZList, createCleanFlatXYZList, cullDuplicateXYZ} from "../utils/mathUtils.js"
 import { updateEnsembleGroupDisplay } from "../guiManager.js"
 import { updateEnsembleGroupSelect } from "../spacewalkFileLoadWidgetServices.js"
+import { resolveGenomeAssembly } from "./genomeAssembly.js"
 
 class SWBDatasource {
-
-    constructor({ igvPanel }) {
-        this.igvPanel = igvPanel
-    }
 
     dispose() {
         this.hdf5 = undefined
@@ -68,22 +65,12 @@ class SWBDatasource {
         })
 
 
-        // Update the ensemble group select list with list of ensemble group keys, if more than one.
-        if (this.ensembleGroupKeys.length > 1) {
-            updateEnsembleGroupSelect(this.ensembleGroupKeys)
-        }
+        // Every load refills the ensemble-group picker, one group or many, so
+        // the previous file's groups (a CNDB file's two-level picker included)
+        // are never left behind.
+        updateEnsembleGroupSelect(this.ensembleGroupKeys)
 
-        let genomeAssembly
-
-        const hackedGenomeID = woollyMammothGenomeIDHack(this.header.genome)
-        if (hackedGenomeID !== undefined && this.igvPanel.knownGenomes[ hackedGenomeID ] !== undefined) {
-            genomeAssembly = hackedGenomeID
-        } else {
-            console.warn(`Warning: Unrecognized genome ${ this.header.genome || 'undefined' }`)
-            genomeAssembly = 'hg19'
-        }
-
-        return { sample: 'Unspecified Sample', genomeAssembly }
+        return { sample: 'Unspecified Sample', genomeAssembly: resolveGenomeAssembly(this.header.genome) }
     }
 
     async updateWithEnsembleGroupKey(ensembleGroupKey) {
@@ -306,31 +293,6 @@ async function getGlobalGenomicExtentList(dataset) {
     }
 
     return { chromosome, genomicExtentList }
-}
-
-function woollyMammothGenomeIDHack(str) {
-    return 'woolly mammoth' === str ? 'Loxafr3.0_HiC' : str
-}
-function createCleanFlatXYZList(numbers) {
-
-    const bbox = createBoundingBoxWithFlatXYZList(numbers)
-    const isMissingData = { x: bbox.centroid[ 0 ], y: bbox.centroid[ 1 ], z: bbox.centroid[ 2 ], isMissingData: true }
-
-    const list = []
-    for (let v = 0; v < numbers.length; v += 3) {
-
-        const [ x, y, z ] = numbers.slice(v, v + 3)
-
-        if ( [ x, y, z ].some(isNaN) ) {
-            // console.warn('is missing xyz value. will replace with centroid')
-            list.push(isMissingData)
-        } else {
-            list.push({ x, y, z, isMissingData: undefined })
-        }
-
-    }
-
-    return list
 }
 
 async function getEnsembleGroupKeys(hdf5) {

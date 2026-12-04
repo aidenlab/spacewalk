@@ -2,57 +2,54 @@ import SpacewalkEventBus from './spacewalkEventBus.js'
 import { StringUtils } from 'igv-utils'
 import Ribbon from "./ribbon.js";
 import BallAndStick from "./ballAndStick.js";
-import Panel from "./panel.js";
 import { spacewalkConfig } from "./spacewalk-config.js";
 
 class GUIManager {
 
-    constructor ({ settingsButton, panel, sceneManager, ensembleManager, colorMapManager }) {
+    constructor ({ settingsButton, panel, sceneManager, ensembleManager, colorMapManager, onHandChange = () => {} }) {
 
         this.sceneManager = sceneManager
         this.ensembleManager = ensembleManager
         this.colorMapManager = colorMapManager
 
+        // Told of each change made by hand at these controls (see viewer.js).
+        this.onHandChange = onHandChange
+        const didChangeAppearance = () => onHandChange({ type: 'structure-appearance' })
+
+        this.panel = panel
+
+        // settingsButton is the ☰'s container; aria-expanded belongs on the button itself
+        this.panelToggle = settingsButton.querySelector('button')
+
         // Present/Dismiss Settings Panel via Settings Button
         settingsButton.addEventListener('click', (e) => {
             e.stopPropagation();
-            panel.style.display = 'none' === panel.style.display ? 'block' : 'none'
+            this.setPanelPresented(!this.isPanelPresented())
         })
 
         // Dismiss Settings Panel by "clicking away"
         document.getElementById('spacewalk-root-container').addEventListener('click', (e) => {
             if (e.target === e.currentTarget){
-                panel.style.display = 'none'
+                this.setPanelPresented(false)
             }
         })
 
         // panel.addEventListener('click', (e) => e.stopPropagation());
         // panel.addEventListener('mousemove', (e) => e.stopPropagation());
 
-        const checkboxDropdownMenu = document.querySelector('#spacewalk-viewers-dropdown-menu')
+        configureRenderStyleControl(document.getElementById('spacewalk-render-style-ball-stick'), BallAndStick.renderStyle, sceneManager, onHandChange);
 
-        for (const inputElement of checkboxDropdownMenu.querySelectorAll('input')) {
-
-            inputElement.addEventListener('change', event => {
-                event.stopPropagation()
-                Panel.toggleById(inputElement.dataset.target)
-            })
-
-        }
-
-        configureRenderStyleControl(document.getElementById('spacewalk-render-style-ball-stick'), BallAndStick.renderStyle, sceneManager);
-
-        configureRenderStyleControl(document.getElementById('spacewalk-render-style-ribbon'), Ribbon.renderStyle, sceneManager);
+        configureRenderStyleControl(document.getElementById('spacewalk-render-style-ribbon'), Ribbon.renderStyle, sceneManager, onHandChange);
 
         // Ball radius
         const ballRadiusControl = document.getElementById('spacewalk-ball-radius-control');
-        ballRadiusControl.querySelector('i.fa-minus-circle').addEventListener('click', () => this.sceneManager.ballAndStick?.updateBallRadius(-1));
-        ballRadiusControl.querySelector('i.fa-plus-circle').addEventListener('click', () => this.sceneManager.ballAndStick?.updateBallRadius(1));
+        ballRadiusControl.querySelector('i.fa-minus-circle').addEventListener('click', () => { this.sceneManager.ballAndStick?.updateBallRadius(-1); didChangeAppearance() });
+        ballRadiusControl.querySelector('i.fa-plus-circle').addEventListener('click', () => { this.sceneManager.ballAndStick?.updateBallRadius(1); didChangeAppearance() });
 
         // Stick radius
         const stickRadiusControl = document.getElementById('spacewalk-stick-radius-control');
-        stickRadiusControl.querySelector('i.fa-minus-circle').addEventListener('click', () => this.sceneManager.ballAndStick?.updateStickRadius(-1));
-        stickRadiusControl.querySelector('i.fa-plus-circle').addEventListener('click', () => this.sceneManager.ballAndStick?.updateStickRadius(1));
+        stickRadiusControl.querySelector('i.fa-minus-circle').addEventListener('click', () => { this.sceneManager.ballAndStick?.updateStickRadius(-1); didChangeAppearance() });
+        stickRadiusControl.querySelector('i.fa-plus-circle').addEventListener('click', () => { this.sceneManager.ballAndStick?.updateStickRadius(1); didChangeAppearance() });
 
         // Stick visibility switch
         const stickVisibilitySwitch = document.getElementById('spacewalk-stick-visibility-switch');
@@ -60,7 +57,8 @@ class GUIManager {
             stickVisibilitySwitch.addEventListener('change', (e) => {
                 e.stopPropagation();
                 console.log('Stick visibility toggled:', e.target.checked);
-                this.sceneManager.ballAndStick?.setStickVisibility(e.target.checked);
+                this.sceneManager.setStickVisibility(e.target.checked);
+                didChangeAppearance();
             });
         }
 
@@ -72,6 +70,7 @@ class GUIManager {
                 e.stopPropagation();
                 spacewalkConfig.isCircular = e.target.checked;
                 this.sceneManager.rebuildTraceGeometry();
+                didChangeAppearance();
             });
         }
 
@@ -80,17 +79,31 @@ class GUIManager {
 
         // PointCloud Point Size
         const pointSizeControl = document.getElementById('spacewalk_ui_manager_pointcloud_point_size');
-        pointSizeControl.querySelector('i.fa-minus-circle').addEventListener('click', () => this.sceneManager.pointCloud?.updatePointSize(-1));
-        pointSizeControl.querySelector('i.fa-plus-circle').addEventListener('click', () => this.sceneManager.pointCloud?.updatePointSize(1));
+        pointSizeControl.querySelector('i.fa-minus-circle').addEventListener('click', () => { this.sceneManager.pointCloud?.updatePointSize(-1); didChangeAppearance() });
+        pointSizeControl.querySelector('i.fa-plus-circle').addEventListener('click', () => { this.sceneManager.pointCloud?.updatePointSize(1); didChangeAppearance() });
 
         // PointCloud Point Transparency
         const pointTransparencyControl = document.getElementById('spacewalk_ui_manager_pointcloud_point_transparency');
-        pointTransparencyControl.querySelector('i.fa-minus-circle').addEventListener('click', () => this.sceneManager.pointCloud?.updatePointTransparency(-1));
-        pointTransparencyControl.querySelector('i.fa-plus-circle').addEventListener('click', () => this.sceneManager.pointCloud?.updatePointTransparency(1));
+        pointTransparencyControl.querySelector('i.fa-minus-circle').addEventListener('click', () => { this.sceneManager.pointCloud?.updatePointTransparency(-1); didChangeAppearance() });
+        pointTransparencyControl.querySelector('i.fa-plus-circle').addEventListener('click', () => { this.sceneManager.pointCloud?.updatePointTransparency(1); didChangeAppearance() });
 
         SpacewalkEventBus.globalBus.subscribe('DidLoadEnsembleFile', this);
         SpacewalkEventBus.globalBus.subscribe('DidChangeColorMap', this);
 
+    }
+
+    isPanelPresented() {
+        return 'none' !== this.panel.style.display
+    }
+
+    setPanelPresented(presented) {
+        this.panel.style.display = presented ? 'block' : 'none'
+        this.panelToggle.setAttribute('aria-expanded', String(presented))
+    }
+
+    // A color-ramp menu is open over the panel
+    isPanelMenuOpen() {
+        return null !== this.panel.querySelector('.dropdown-menu.show')
     }
 
     configureColorMapControl() {
@@ -129,6 +142,7 @@ class GUIManager {
                 item.addEventListener('click', (e) => {
                     e.stopPropagation()
                     this.colorMapManager.setActiveColorMapName(id)
+                    this.onHandChange({ type: 'structure-appearance' })
                 })
 
                 li.appendChild(item)
@@ -199,6 +213,19 @@ class GUIManager {
         }
     }
 
+    // The two structure-appearance switches; the radius and point controls are
+    // steppers with no state of their own, and the color ramp follows DidChangeColorMap.
+    static updateStructureAppearanceWidgetState({ sticksVisible, isCircular }) {
+        const stickVisibilitySwitch = document.getElementById('spacewalk-stick-visibility-switch');
+        if (stickVisibilitySwitch) {
+            stickVisibilitySwitch.checked = sticksVisible;
+        }
+        const circularSwitch = document.getElementById('spacewalk-circular-geometry-switch');
+        if (circularSwitch) {
+            circularSwitch.checked = isCircular;
+        }
+    }
+
     static getRenderStyleWidgetState() {
         const uiManagerPanel = document.getElementById('spacewalk_ui_manager_panel');
         const checkedInput = uiManagerPanel.querySelector("input[name='spacewalk-render-style']:checked");
@@ -214,13 +241,14 @@ class GUIManager {
 
 }
 
-function configureRenderStyleControl(input, renderStyle, sceneManager) {
+function configureRenderStyleControl(input, renderStyle, sceneManager, onHandChange) {
 
     input.value = renderStyle;
 
     input.addEventListener('change', (e) => {
         e.preventDefault();
         sceneManager.configureRenderStyle(e.target.value)
+        onHandChange({ type: 'render-style', style: e.target.value })
     });
 
 }

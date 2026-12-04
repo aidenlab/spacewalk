@@ -9,11 +9,11 @@ This glossary is the project's canonical vocabulary. It defines *what terms mean
 ### The data
 
 **Ensemble**:
-A collection of traces loaded from a single `.sw` file — the unit of "what is currently loaded."
+A collection of traces loaded from a single `.sw` or **CNDB** file — the unit of "what is currently loaded."
 _Avoid_: dataset (Juicebox uses `dataset` for a Hi-C map, which is a different thing)
 
 **Ensemble group**:
-A named subset within a `.sw` file; one group is current at a time, selected by its key.
+A named subset within an ensemble file; one group is current at a time, selected by its key. In a **CNDB** file each chain, one **replica**'s model of one chromosome, is an ensemble group.
 
 **Trace**:
 One measured 3D path through the genome — a single observation of the structure. An ensemble holds many.
@@ -31,7 +31,13 @@ A stretch of the genomic span with no genomic extent — data absent, or a defec
 The genomic span the loaded ensemble covers, as a whole.
 
 **`.sw`**:
-The HDF5 file format Spacewalk reads. The only supported format.
+Spacewalk's own HDF5 file format, and the one it is built around.
+
+**CNDB**:
+The Nucleome Data Bank format (`.cndb`, HDF5), used by ENCODE for simulated ("physical modeling") ensembles. Spacewalk reads it alongside `.sw`. Its frames are traces; each is a single point per genomic extent, never a point cloud. Live contact and distance maps are not made for a CNDB ensemble.
+
+**Replica**:
+One independent simulation run in a **CNDB** ensemble. A replica holds one chain per chromosome, so a CNDB ensemble group is one replica's chain for one chromosome.
 
 ### Coordinates
 
@@ -44,7 +50,7 @@ Deriving a discrete index from a continuous interpolant. The governing conceit o
 ### Rendering the structure
 
 **Render style**:
-Which of the three mutually exclusive ways the 3D structure is drawn: **ball-and-stick**, **ribbon**, or **point cloud**. Exactly one is active.
+Which of the three mutually exclusive ways the 3D structure is drawn: **ball-and-stick**, **ribbon**, or **point cloud**. Exactly one is active. Point cloud is dictated by the ensemble, not chosen: a point-cloud ensemble is always drawn as a point cloud, and the user chooses between ball-and-stick and ribbon only for a trace ensemble.
 _Avoid_: mode, view type
 
 **Visualization**:
@@ -67,12 +73,13 @@ The source of color for the 3D structure: given an interpolant, it yields a colo
 
 **Selection**:
 The single shared highlight state — a list of `{ index, interpolant }` entries. Every input writes it; every surface renders it. One state, many writers, one renderer per surface.
+In a Room it has two parts: the **local** selection, which this page's producers write, and the **remote** selection, another Viewer's highlight relayed through the Room (spacewalk-mcp ADR 0006). The local one is drawn while it isn't empty; otherwise the remote one is. Only the local one is sent out.
 
 **Surface**:
 Something that reflects the selection. There are two: the **navigator strip** (the band on the color ramp) and the **3D structure**.
 
 **Producer**:
-An input that converts a pointer position into selection entries and writes them. There are four: the navigator ramp, the IGV pointer, the Juicebox crosshairs, and the 3D raycast picker.
+An input that converts a pointer position into selection entries and writes them. There are four: the navigator ramp, the IGV pointer, the Juicebox crosshairs, and the 3D raycast picker. The picker picks balls only, so it produces nothing in ribbon or point cloud. Every producer is a pointer under direct user interaction: highlighting exists to link a gesture in genomic space to the corresponding place in 3D space, and nothing that is not a user's pointer writes the selection. A remote highlight is another person's pointer, relayed: it fills the remote selection and is not a producer on this page.
 _Avoid_: source, input (as nouns for this role)
 
 **Driver / receiver**:
@@ -99,10 +106,35 @@ A contact map computed on demand from the loaded ensemble's traces, rendered by 
 **Live distance map**:
 A distance matrix computed on demand from the same traces, rendered by Spacewalk. Derived alongside the live contact map, never separately.
 
+### Linkage
+
+**Port**:
+A named boundary where data crosses between the 3D viewer and a companion viewer (IGV, Juicebox), defined by the shape of what crosses, not by who is on the other side. There are three: a 1D signal over genomic positions comes **in** (feeds the track material provider); a contact matrix goes **out** (becomes a live contact map); a genomic selection, in base pairs, goes **in and out** (highlight sync). A port may be unconnected — the viewer is whole without it.
+_Avoid_: link, bridge, integration (as nouns for this boundary)
+
 ### Persistence
 
 **Session**:
-The restorable state of the app — loaded ensemble, render style, camera, tracks, checked material-provider tracks.
+The restorable state of the app — loaded ensemble, render style, structure appearance, camera, tracks, checked material-provider tracks.
+
+**Structure appearance**:
+How the 3D structure is drawn, as distinct from the furniture around it: ball and stick radius steps, whether sticks show, point size and transparency, color ramp, circular genome. Part of the session, unlike the viewer settings. The shape of its session block is in `development-notes/spacewalk-mcp/session-format.md`.
+_Avoid_: render settings, viewer settings (those are the furniture)
+
+**Viewer settings**:
+The appearance of the scene's furniture — background color, axes, ground plane, and the reference ruler's visibility and color. Kept beside the session, never in it. Where there are several viewers on one shared scene, the viewer settings are shared too: everyone sees the same picture. The ruler's on-screen placement is *not* a viewer setting — it belongs to one window, like whether an overlay is open.
+_Avoid_: preferences (they are a fact about the scene, not about a person)
+
+**Hand change**:
+A change a person makes at the viewer's own controls, as opposed to one the viewer is told to make. On a viewer page attached to a Room (`spacewalk-mcp`; see its `GLOSSARY.md`) each one is proposed to the Room, which alone applies it. The camera is the exception: the viewer's `CameraLightingRig` owns the pose, and a person's camera moves are relayed to other viewers, not proposed (`spacewalk-mcp` ADR 0005).
+_Avoid_: user edit, local change
+
+**Snapshot URL**:
+A viewer-page URL that shows one frozen view with no Room (`spacewalk-mcp`'s live shared scene; see its `GLOSSARY.md`): a `spacewalkSessionURL` session parameter beside a `viewerSettings` parameter, both session strings. The `spacewalk-mcp` Worker writes one for `get_shareable_url`. See `development-notes/spacewalk-mcp/session-format.md`.
+
+**Share URL**:
+The link the Share modal hands out: a Spacewalk launch URL carrying the session as session parameters, so whoever opens it gets the same session. Usually shortened to a `t.3dg.io` link; shortened or not, it is the same Share URL — shortening is delivery, not a different thing. Unlike a Snapshot URL, it restores a whole session rather than showing one frozen view.
+_Avoid_: short link, tiny URL (those name the delivery, not the link)
 
 **Session string** vs **session parameter**:
 A *session string* is the payload — `blob:<BGZip>`, `data:<BGZip>`, or `data:application/gzip;base64,…`. A *session parameter* is a query parameter carrying one; a Spacewalk launch URL composes three of them, `spacewalkSessionURL`, `sessionURL` (igv) and `session` (juicebox), and every value is written **raw**. The session string is the contract Spacewalk shares with juicebox — both apps read the same payload set, and neither owes the other its query string, so a whole URL is not portable between them. `uncompressSessionURL` reads strings for that reason, and refuses a session **URL** by name: juicebox fetches one and sniffs the document, Spacewalk does not and is not gaining the arm. See juicebox.js `docs/adr/0011-session-string-is-the-cross-host-contract.md` and `src/sessionURLCodec.test.js`, which runs juicebox's own fixture corpus against this decoder.

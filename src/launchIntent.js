@@ -2,12 +2,13 @@
  * Pure interpretation of the launch URL into a bootstrap "intent". No imports, no
  * DOM, no I/O — given an href string, decide what Spacewalk should do on startup:
  *
- *   { kind: 'file',    fileURL, traceKey, ensembleGroupKey }       // ?file=…
- *   { kind: 'session', sessions: { spacewalk?, juicebox?, igv? } }  // raw compressed values
+ *   { kind: 'file',    fileURL, traceKey, ensembleGroupKey, genome }  // ?file=…; genome optional, raw (#160)
+ *   { kind: 'session', sessions: { spacewalk?, juicebox?, igv? }, viewerSettings? }  // raw compressed values
+ *   { kind: 'room', room }                                         // ?room=…, the viewer page only
  *   { kind: 'none' }
  *
- * Precedence: a ?file= launch wins outright; otherwise compose whatever compressed
- * sessions are present; otherwise nothing.
+ * Precedence: a ?file= launch wins outright; then ?room=; otherwise compose whatever
+ * compressed sessions are present; otherwise nothing.
  *
  * Decoding the session blobs (BGZip) and JSON-parsing them is deliberately the
  * executor's job (SessionBootstrapper), kept out of here so this module stays a
@@ -37,23 +38,31 @@ function parseLaunchIntent(href) {
             fileURL,
             traceKey: params.traceKey || '0',
             ensembleGroupKey: params.ensembleGroupKey || undefined,
+            genome: params.genome || undefined,
         }
     }
 
-    // Session mode: note whichever compressed sessions are present (raw values).
     const params = parseQuery(query)
+
+    if (params.room) return { kind: 'room', room: params.room }
+
+    // Session mode: note whichever compressed sessions are present (raw values).
     const sessions = {}
     if (params.spacewalkSessionURL) sessions.spacewalk = params.spacewalkSessionURL
     if (params.session)             sessions.juicebox  = params.session
     if (params.sessionURL)          sessions.igv       = params.sessionURL
 
     if (0 === Object.keys(sessions).length) return { kind: 'none' }
+
+    // Viewer settings travel beside the sessions, never in them (spacewalk-mcp ADR 0002).
+    // Only the viewer page reads them; the full app keeps its own in localStorage.
+    if (params.viewerSettings) return { kind: 'session', sessions, viewerSettings: params.viewerSettings }
     return { kind: 'session', sessions }
 }
 
 // Spacewalk's own scalar params alongside a ?file= launch. Used to find where the
 // file value ends, since the file URL itself may contain '&'.
-const SPACEWALK_FILE_PARAMS = [ 'traceKey', 'ensembleGroupKey' ]
+const SPACEWALK_FILE_PARAMS = [ 'traceKey', 'ensembleGroupKey', 'genome' ]
 
 // Naive `a=b&c=d` → object over an already-decoded query string. The file value
 // (which may contain '&') is handled separately by extractFileParam; here we only

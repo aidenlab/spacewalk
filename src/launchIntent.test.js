@@ -36,6 +36,16 @@ describe('parseLaunchIntent', () => {
         })
     })
 
+    it('reads the genome a caller names alongside ?file=, unchanged', () => {
+        expect(parseLaunchIntent(`${base}?file=https://host/data.cndb&genome=GRCh38`)).toEqual({
+            kind: 'file',
+            fileURL: 'https://host/data.cndb',
+            traceKey: '0',
+            ensembleGroupKey: undefined,
+            genome: 'GRCh38',
+        })
+    })
+
     it("preserves '&' inside the file URL (Dropbox), stopping at a known Spacewalk param", () => {
         const dropbox = 'https://www.dropbox.com/scl/fi/abc/data.sw?rlkey=k1&st=s1&dl=0'
         const intent = parseLaunchIntent(`${base}?file=${dropbox}&traceKey=2`)
@@ -60,9 +70,32 @@ describe('parseLaunchIntent', () => {
         })
     })
 
+    it('carries the viewer-settings value beside the sessions, raw', () => {
+        const intent = parseLaunchIntent(`${base}?spacewalkSessionURL=blob:AAA&viewerSettings=blob:DDD`)
+        expect(intent).toEqual({
+            kind: 'session',
+            sessions: { spacewalk: 'blob:AAA' },
+            viewerSettings: 'blob:DDD',
+        })
+    })
+
     it('gives ?file= precedence (file kind) over a trailing session param', () => {
         const intent = parseLaunchIntent(`${base}?file=https://host/data.sw&traceKey=1&sessionURL=blob:CCC`)
         expect(intent.kind).toBe('file')
         expect(intent.fileURL).toBe('https://host/data.sw')
+    })
+
+    it('reads a Room link', () => {
+        expect(parseLaunchIntent(`${base}?room=ABC123DEFG`)).toEqual({ kind: 'room', room: 'ABC123DEFG' })
+    })
+
+    it('gives ?room= precedence over a session', () => {
+        expect(parseLaunchIntent(`${base}?room=ABC123DEFG&spacewalkSessionURL=blob:AAA`).kind).toBe('room')
+    })
+
+    it('keeps a file URL whole when it has a room parameter of its own', () => {
+        const intent = parseLaunchIntent(`${base}?file=https://host/data.sw?a=1&room=2`)
+        expect(intent.kind).toBe('file')
+        expect(intent.fileURL).toBe('https://host/data.sw?a=1&room=2')
     })
 })

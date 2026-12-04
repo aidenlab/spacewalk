@@ -1,9 +1,14 @@
 import {FileUtils, URIUtils} from 'igv-utils'
+import { ensembleGroupKeyAfterChromosomeChange, parseChainName, replicasForChromosome } from './datasource/cndb.js'
 
 let traceURLlModal
 let traceSelectModal
 let ensembleGroupModal
 let ensembleGroupSelectElement
+
+// The ensemble-group picker: the flat select, or for CNDB the two-level
+// Chromosome, then Replica picker in its place. See development-notes/cndb.md.
+const ensembleGroupPicker = { flatElement: undefined, replicaElement: undefined, chromosomeSelect: undefined, replicaSelect: undefined, replicaCatalog: undefined, currentKey: undefined }
 
 // Single source of truth for the "Load From List" picker: a curated JSON array
 // of { name, url } entries living at the root of the Cloudflare R2 bucket. Add a
@@ -184,31 +189,120 @@ function createAndConfigureEnsembleGroupSelectModal(parentElement, ensembleGroup
 
     const modal = new bootstrap.Modal(modalElement)
 
-    const selectElement = modalElement.querySelector('select')
+    ensembleGroupPicker.flatElement = modalElement.querySelector('.spacewalk-ensemble-group-flat')
+    ensembleGroupPicker.replicaElement = modalElement.querySelector('.spacewalk-ensemble-group-replica')
+    ensembleGroupPicker.chromosomeSelect = modalElement.querySelector('select[name="chromosome"]')
+    ensembleGroupPicker.replicaSelect = modalElement.querySelector('select[name="replica"]')
+
+    const selectElement = modalElement.querySelector('.spacewalk-ensemble-group-flat select')
     ensembleGroupSelectElement = selectElement
 
-    selectElement.addEventListener('change', async event => {
-
-        event.stopPropagation()
-
-        modal.hide()
-
+    const ingest = async ensembleGroupKey => {
         try {
-            await getEnsembleIngestionController().ingestEnsembleGroup(selectElement.value)
+            await getEnsembleIngestionController().ingestEnsembleGroup(ensembleGroupKey)
         } catch (error) {
             console.error('Failed to load ensemble group:', error)
         }
+    }
 
+    selectElement.addEventListener('change', async event => {
+        event.stopPropagation()
+        modal.hide()
+        await ingest(selectElement.value)
+    })
+
+    // The two-level picker loads on every change and stays open, so the user
+    // can flip through replicas. The selects are disabled while a group loads,
+    // so loads never overlap.
+    const ingestFromReplicaPicker = async ensembleGroupKey => {
+        const { chromosomeSelect, replicaSelect } = ensembleGroupPicker
+        chromosomeSelect.disabled = replicaSelect.disabled = true
+        try {
+            await ingest(ensembleGroupKey)
+        } finally {
+            chromosomeSelect.disabled = replicaSelect.disabled = false
+            // A failed load leaves the previous group in place: show it.
+            showReplicaPickerSelection(ensembleGroupPicker.currentKey)
+        }
+    }
+
+    ensembleGroupPicker.chromosomeSelect.addEventListener('change', async event => {
+        event.stopPropagation()
+        const { replica } = parseChainName(ensembleGroupPicker.currentKey) ?? {}
+        const key = ensembleGroupKeyAfterChromosomeChange(ensembleGroupPicker.replicaCatalog, ensembleGroupPicker.chromosomeSelect.value, replica)
+        showReplicaPickerSelection(key)
+        await ingestFromReplicaPicker(key)
+    })
+
+    ensembleGroupPicker.replicaSelect.addEventListener('change', async event => {
+        event.stopPropagation()
+        await ingestFromReplicaPicker(ensembleGroupPicker.replicaSelect.value)
     })
 
     return modal
 }
 
-// Populate the ensemble-group <select> with the keys discovered in a multi-group
-// .sw. SWBDatasource calls this directly on load — mirroring its direct
+// Fill the CNDB two-level picker. replicaCatalog comes from
+// replicaCatalogFromEnsembleGroupKeys: chromosomes in natural order, each with
+// only the replicas the file holds and the key that loads each.
+// CNDBDatasource calls this directly on load, as it did updateEnsembleGroupSelect.
+function updateReplicaPicker(replicaCatalog, currentEnsembleGroupKey) {
+
+    ensembleGroupPicker.replicaCatalog = replicaCatalog
+
+    ensembleGroupPicker.chromosomeSelect.innerHTML = ''
+    for (const { chromosome } of replicaCatalog) {
+        ensembleGroupPicker.chromosomeSelect.appendChild(new Option(chromosome, chromosome))
+    }
+
+    ensembleGroupPicker.flatElement.style.display = 'none'
+    ensembleGroupPicker.replicaElement.style.display = ''
+
+    showReplicaPickerSelection(currentEnsembleGroupKey)
+}
+
+// Set both dropdowns to a group: the chromosome, then that chromosome's
+// replicas with the group's one chosen.
+function showReplicaPickerSelection(ensembleGroupKey) {
+
+    if (undefined === ensembleGroupPicker.replicaCatalog || undefined === ensembleGroupKey) {
+        return
+    }
+
+    const { chromosome } = parseChainName(ensembleGroupKey) ?? {}
+    const replicas = replicasForChromosome(ensembleGroupPicker.replicaCatalog, chromosome)
+    if (undefined === replicas) {
+        return
+    }
+
+    ensembleGroupPicker.chromosomeSelect.value = chromosome
+
+    ensembleGroupPicker.replicaSelect.innerHTML = ''
+    for (const { replica, key } of replicas) {
+        ensembleGroupPicker.replicaSelect.appendChild(new Option(`${ replica }`, key))
+    }
+    ensembleGroupPicker.replicaSelect.value = ensembleGroupKey
+}
+
+// The group that is loaded now. CNDBDatasource calls this each time a group
+// finishes loading, whoever asked for it (the picker, the Room), so the
+// dropdowns follow even while the modal is open.
+function setReplicaPickerCurrentGroup(ensembleGroupKey) {
+    ensembleGroupPicker.currentKey = ensembleGroupKey
+    showReplicaPickerSelection(ensembleGroupKey)
+}
+
+// Populate the flat ensemble-group <select> with a file's group keys, and show
+// it in place of the CNDB two-level picker. SWBDatasource calls this directly on
+// every load, as CNDBDatasource does for a file whose chains aren't all
+// replica<N>_chr<C> — mirroring its direct
 // updateEnsembleGroupDisplay() call in the same path (replaces the former
 // DidLoadSWBEnsembleGroup event, whose sole subscriber was this select).
 function updateEnsembleGroupSelect(ensembleGroupKeys) {
+
+    ensembleGroupPicker.replicaCatalog = undefined
+    ensembleGroupPicker.replicaElement.style.display = 'none'
+    ensembleGroupPicker.flatElement.style.display = ''
 
     // discard pre-exisiting option elements
     ensembleGroupSelectElement.innerHTML = ''
@@ -247,10 +341,20 @@ function createEnsembleGroupModalElement(ensembleGroupModalId) {
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div>
+                    <div class="spacewalk-ensemble-group-flat">
                         <div class="input-group my-3">
                             <div class="spinner-border" style="display: none;"></div>
                             <select class="form-select" data-live-search="true" title="Select an ensemble group" data-width="100%"></select>
+                        </div>
+                    </div>
+                    <div class="spacewalk-ensemble-group-replica" style="display: none;">
+                        <div class="input-group my-3">
+                            <label class="input-group-text" for="${ ensembleGroupModalId }-chromosome">Chromosome</label>
+                            <select class="form-select" id="${ ensembleGroupModalId }-chromosome" name="chromosome"></select>
+                        </div>
+                        <div class="input-group my-3">
+                            <label class="input-group-text" for="${ ensembleGroupModalId }-replica">Replica</label>
+                            <select class="form-select" id="${ ensembleGroupModalId }-replica" name="replica"></select>
                         </div>
                     </div>
                 </div>
@@ -309,4 +413,4 @@ function createAndConfigureURLLoadModal(root, id, input_handler) {
     return new bootstrap.Modal(modalElement)
 }
 
-export { createSpacewalkFileLoaders, createAndConfigureURLLoadModal, updateEnsembleGroupSelect }
+export { createSpacewalkFileLoaders, createAndConfigureURLLoadModal, updateEnsembleGroupSelect, updateReplicaPicker, setReplicaPickerCurrentGroup }
