@@ -36,6 +36,16 @@ describe('parseLaunchIntent', () => {
         })
     })
 
+    it('reads the genome a caller names alongside ?file=, unchanged', () => {
+        expect(parseLaunchIntent(`${base}?file=https://host/data.cndb&genome=GRCh38`)).toEqual({
+            kind: 'file',
+            fileURL: 'https://host/data.cndb',
+            traceKey: '0',
+            ensembleGroupKey: undefined,
+            genome: 'GRCh38',
+        })
+    })
+
     it("preserves '&' inside the file URL (Dropbox), stopping at a known Spacewalk param", () => {
         const dropbox = 'https://www.dropbox.com/scl/fi/abc/data.sw?rlkey=k1&st=s1&dl=0'
         const intent = parseLaunchIntent(`${base}?file=${dropbox}&traceKey=2`)

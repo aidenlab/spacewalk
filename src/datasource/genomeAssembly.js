@@ -5,17 +5,29 @@ import genomes from '../resources/genomes.json'
 // resolve an assembly without an IGV panel.
 const knownGenomeIDs = new Set(genomes.map(({ id }) => id))
 
-// fallback is the assembly to use when the header names none Spacewalk knows:
-// hg19 for .sw (historical), hg38 for CNDB (ENCODE's CNDB files are GRCh38).
-function resolveGenomeAssembly(headerGenome, fallback = 'hg19') {
+// Precedence: a genome the header names and Spacewalk recognizes, then the
+// caller's genome (a launch that names one, #160), then fallback: hg19 for .sw
+// (historical), hg38 for CNDB (ENCODE's CNDB files are GRCh38). The warning
+// names the last value tried: the caller's genome if given, else the header's.
+function resolveGenomeAssembly(headerGenome, fallback = 'hg19', callerGenome) {
 
-    const genomeID = woollyMammothGenomeIDHack(headerGenome)
-    if (knownGenomeIDs.has(genomeID)) {
-        return genomeID
+    for (const candidate of [ headerGenome, callerGenome ]) {
+        const genomeID = woollyMammothGenomeIDHack(grcNameToGenomeID(candidate))
+        if (knownGenomeIDs.has(genomeID)) {
+            return genomeID
+        }
     }
 
-    console.warn(`Warning: Unrecognized genome ${ headerGenome || 'undefined' }. Using ${ fallback }.`)
+    console.warn(`Warning: Unrecognized genome ${ callerGenome || headerGenome || 'undefined' }. Using ${ fallback }.`)
     return fallback
+}
+
+// ENCODE names assemblies by their GRC name; Spacewalk and igv use UCSC IDs.
+// Only this pair: ENCODE gives other assemblies (hg19, mm10) as UCSC IDs already.
+const grcNames = { grch38: 'hg38', grch37: 'hg19' }
+
+function grcNameToGenomeID(str) {
+    return grcNames[ String(str).toLowerCase() ] || str
 }
 
 function woollyMammothGenomeIDHack(str) {

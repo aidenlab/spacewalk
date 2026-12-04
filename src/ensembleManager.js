@@ -7,13 +7,13 @@ import CNDBDatasource from "./datasource/CNDBDatasource.js"
 
 class EnsembleManager {
 
-    async loadURL(url, traceKey, ensembleGroupKey) {
+    async loadURL(url, traceKey, ensembleGroupKey, genome) {
 
         const extension = FileUtils.getExtension(url)
         if ('sw' === extension) {
             await this.loadDatasource(url, new SWBDatasource(), parseInt(traceKey), ensembleGroupKey)
         } else if ('cndb' === extension) {
-            await this.loadDatasource(url, new CNDBDatasource(), parseInt(traceKey), ensembleGroupKey)
+            await this.loadDatasource(url, new CNDBDatasource(), parseInt(traceKey), ensembleGroupKey, genome)
         } else if ('swt' === extension) {
             const message = 'Spacewalk no longer reads .swt files. Please convert your file to the .sw HDF5 format using swt2sw (https://github.com/turner/swt2sw) and try again.'
             console.warn(message)
@@ -44,9 +44,9 @@ class EnsembleManager {
         })
     }
 
-    async loadDatasource(path, datasource, index, ensembleGroupKey) {
+    async loadDatasource(path, datasource, index, ensembleGroupKey, genome) {
 
-        const { sample, genomeAssembly } = await withSpinner(() => datasource.load(path, ensembleGroupKey))
+        const { sample, genomeAssembly } = await withSpinner(() => datasource.load(path, ensembleGroupKey, genome))
 
         this.sample = sample
         this.genomeAssembly = genomeAssembly

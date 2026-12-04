@@ -102,9 +102,9 @@ async function openLaunchIntent(viewer, intent) {
         return
     }
 
-    const { fileURL, traceKey, ensembleGroupKey } = intent
+    const { fileURL, traceKey, ensembleGroupKey, genome } = intent
     try {
-        await withSpinner(() => viewer.ensembleIngestionController.ingestEnsemblePath(fileURL, traceKey, ensembleGroupKey))
+        await withSpinner(() => viewer.ensembleIngestionController.ingestEnsemblePath(fileURL, traceKey, ensembleGroupKey, genome))
     } catch (error) {
         presentResourceError(error, { what: fileURL.split('/').pop().split('?')[0], url: fileURL })
     }

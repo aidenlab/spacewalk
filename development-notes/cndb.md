@@ -29,7 +29,7 @@ A `.cndb` is HDF5. As ENCODE writes it:
 | frame `spatial_position/<k>` | **trace** `k-1` (frames count from 1, traces from 0) |
 | `genomic_position` pair | **genomic extent**, laid out evenly along the ramp by index, as for `.sw` |
 | `_chr<C>` in the chain name | the locus chromosome. The Header's `chromosome` is used only if the name has none |
-| Header `genome` | the assembly; **hg38** with a console warning when absent or unknown |
+| Header `genome` | the assembly, if Spacewalk recognizes it; else the **caller's genome** (see below); else **hg38** with a console warning |
 
 Every CNDB trace is single-point (ball-and-stick or ribbon), never a point cloud.
 Because the group key is the chain name and the trace key is the zero-based index,
@@ -52,6 +52,21 @@ src/datasource/
   it: Load URL, Load From List, local file, Dropbox, `?file=`, session restore, the
   Viewer page and the Room.
 - **Drag-and-drop:** the gate in `src/app.js` accepts `.sw` and `.cndb`.
+- **Caller's genome (#160):** a launch can name the assembly, since the Header
+  names none: `?file=…&genome=GRCh38`, or `genome` in the `spacewalk-load`
+  postMessage payload `{ bytes, filename, genome? }`. Callers pass ENCODE's
+  assembly name unchanged (a file's `assembly`, from
+  `https://www.encodeproject.org/files/<ENCFF…>/?format=json`). It threads
+  `ingestEnsemblePath` → `loadURL` → `CNDBDatasource.load`; `SWBDatasource`
+  never sees it. `resolveGenomeAssembly(header.genome, 'hg38', genome)` takes, in
+  order: a header genome Spacewalk recognizes, the caller's genome, hg38. An
+  unknown caller genome falls back to hg38 with a warning that names it.
+  Not carried: Load URL, Load From List, local file, Dropbox, drag-and-drop,
+  session save/restore and the Room open on hg38 (session save/restore: #164).
+- **GRC names:** `resolveGenomeAssembly` maps `GRCh38` → `hg38` and `GRCh37` →
+  `hg19`, ignoring case, before checking the bundled genome list, for every load
+  path and every format. Other names (ENCODE gives `hg19`, `mm10` as UCSC IDs)
+  pass through.
 - **Picker (#158):** two dropdowns, **Chromosome** then **Replica**, in place of the
   flat select. `load()` builds a *replica catalog* from the chain names
   (`replicaCatalogFromEnsembleGroupKeys`: chromosomes in natural order, chr1…chr22,
@@ -85,8 +100,11 @@ src/datasource/
   are too big to map in the browser without subsampling frames (#159, closed; see
   `.out-of-scope/cndb-live-contact-maps.md`).
 - **hg38 fallback.** ENCODE's CNDB files are GRCh38 and name no genome.
-  `resolveGenomeAssembly(genome, fallback)` takes the fallback from the caller; `.sw`
-  keeps hg19.
+  `resolveGenomeAssembly(genome, fallback, callerGenome)` takes the fallback from
+  the datasource; `.sw` keeps hg19.
+- **Spacewalk translates GRC names** (decided in #160 triage), so callers such as
+  geenee pass ENCODE's assembly name unchanged. Only GRCh38/GRCh37; no general
+  alias table.
 - **Single-point only.** The old point-cloud variant (`genomic_position` as a group of
   per-frame datasets) was not ported; no known file uses it.
 - **"Replica" is a domain term** (decided in #158 triage): one independent simulation
@@ -106,5 +124,5 @@ src/datasource/
 
 ## Deferred
 
-- #160 Open with the genome the caller names (geenee knows the assembly from ENCODE metadata).
+- #164 A saved or shared session keeps the genome a CNDB ensemble opened with.
 - #161 spacewalk-mcp / geenee: `load_ensemble` accepts `.cndb`.

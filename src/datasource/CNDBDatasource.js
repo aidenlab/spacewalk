@@ -41,7 +41,9 @@ class CNDBDatasource {
         this.replicaCatalog = undefined
     }
 
-    async load(path, ensembleGroupKey) {
+    // genome: the assembly the caller names, if any (#160). The header names
+    // none, so it stands in for the hg38 default; see resolveGenomeAssembly.
+    async load(path, ensembleGroupKey, genome) {
 
         SpacewalkGlobals.url = false === FileUtils.isFilePath(path) ? path : undefined
 
@@ -86,7 +88,7 @@ class CNDBDatasource {
             updateEnsembleGroupSelect(this.ensembleGroupKeys)
         }
 
-        return { sample: 'Unspecified Sample', genomeAssembly: resolveGenomeAssembly(this.header.genome, 'hg38') }
+        return { sample: 'Unspecified Sample', genomeAssembly: resolveGenomeAssembly(this.header.genome, 'hg38', genome) }
     }
 
     async updateWithEnsembleGroupKey(ensembleGroupKey) {

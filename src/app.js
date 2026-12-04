@@ -127,15 +127,16 @@ class App {
             const { data } = event;
             if (data?.type !== 'spacewalk-load') return;
 
-            const { bytes, filename } = data;
-            if (!(bytes instanceof Uint8Array) || typeof filename !== 'string') {
-                console.warn('spacewalk-load: invalid payload, expected { bytes: Uint8Array, filename: string }');
+            // genome is optional (#160): a CNDB header names no assembly, so the caller may.
+            const { bytes, filename, genome } = data;
+            if (!(bytes instanceof Uint8Array) || typeof filename !== 'string' || (genome !== undefined && typeof genome !== 'string')) {
+                console.warn('spacewalk-load: invalid payload, expected { bytes: Uint8Array, filename: string, genome?: string }');
                 return;
             }
 
             const file = new File([bytes], filename);
             try {
-                await this.ensembleIngestionController.ingestEnsemblePath(file, '0', undefined);
+                await this.ensembleIngestionController.ingestEnsemblePath(file, '0', undefined, genome);
             } catch (error) {
                 console.error('Failed to load file from postMessage:', error)
                 hideGlobalSpinner()

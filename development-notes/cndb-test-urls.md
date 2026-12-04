@@ -47,6 +47,17 @@ restores. `traceKey` counts from 0, so `traceKey=5` shows as "6 of 9,999".
 - `replica12_chr22`, trace 5,000:
   http://localhost:5173/?file=https://encode-public.s3.amazonaws.com/2023/02/17/a6006ef4-9ee3-4c1f-a8f9-008496605cb8/ENCFF841VHH.cndb&ensembleGroupKey=replica12_chr22&traceKey=4999
 
+## Opening with a genome (#160)
+
+Add `genome`. GRC names are translated; an unknown name falls back to hg38 and warns.
+
+- `GRCh38` → hg38, no warning:
+  http://localhost:5173/?file=https://encode-public.s3.amazonaws.com/2023/02/17/a6006ef4-9ee3-4c1f-a8f9-008496605cb8/ENCFF841VHH.cndb&genome=GRCh38
+- `mm10` → mm10 (wrong for this file; it checks the genome is taken):
+  http://localhost:5173/?file=https://encode-public.s3.amazonaws.com/2023/02/17/a6006ef4-9ee3-4c1f-a8f9-008496605cb8/ENCFF841VHH.cndb&genome=mm10
+- `foo` → hg38, warns that `foo` is unrecognized:
+  http://localhost:5173/?file=https://encode-public.s3.amazonaws.com/2023/02/17/a6006ef4-9ee3-4c1f-a8f9-008496605cb8/ENCFF841VHH.cndb&genome=foo
+
 ## Finding more
 
 All 56 of ENCODE's CNDB files, with sizes and S3 locations:

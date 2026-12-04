@@ -2,7 +2,7 @@
  * Pure interpretation of the launch URL into a bootstrap "intent". No imports, no
  * DOM, no I/O — given an href string, decide what Spacewalk should do on startup:
  *
- *   { kind: 'file',    fileURL, traceKey, ensembleGroupKey }       // ?file=…
+ *   { kind: 'file',    fileURL, traceKey, ensembleGroupKey, genome }  // ?file=…; genome optional, raw (#160)
  *   { kind: 'session', sessions: { spacewalk?, juicebox?, igv? }, viewerSettings? }  // raw compressed values
  *   { kind: 'room', room }                                         // ?room=…, the viewer page only
  *   { kind: 'none' }
@@ -38,6 +38,7 @@ function parseLaunchIntent(href) {
             fileURL,
             traceKey: params.traceKey || '0',
             ensembleGroupKey: params.ensembleGroupKey || undefined,
+            genome: params.genome || undefined,
         }
     }
 
@@ -61,7 +62,7 @@ function parseLaunchIntent(href) {
 
 // Spacewalk's own scalar params alongside a ?file= launch. Used to find where the
 // file value ends, since the file URL itself may contain '&'.
-const SPACEWALK_FILE_PARAMS = [ 'traceKey', 'ensembleGroupKey' ]
+const SPACEWALK_FILE_PARAMS = [ 'traceKey', 'ensembleGroupKey', 'genome' ]
 
 // Naive `a=b&c=d` → object over an already-decoded query string. The file value
 // (which may contain '&') is handled separately by extractFileParam; here we only

@@ -23,7 +23,7 @@ class SessionBootstrapper {
 
             case 'file':
                 try {
-                    await this.ensembleIngestionController.ingestEnsemblePath(intent.fileURL, intent.traceKey, intent.ensembleGroupKey)
+                    await this.ensembleIngestionController.ingestEnsemblePath(intent.fileURL, intent.traceKey, intent.ensembleGroupKey, intent.genome)
                 } catch (error) {
                     console.error('Failed to load file from URL params:', error)
                     hideGlobalSpinner()
