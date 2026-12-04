@@ -198,3 +198,46 @@ describe('structure appearance in the session', () => {
     })
 
 })
+
+/**
+ * The genome an ensemble opened with (#164). A CNDB header names no genome, so a
+ * launch can name one (#160); the session keeps it, or a restore falls back to
+ * hg38 while IGV's own block restores the launch genome. The reader passes it to
+ * `ingestEnsemblePath` as the caller's genome; `resolveGenomeAssembly` still lets
+ * a recognized header genome win, so a `.sw` keeps its own.
+ */
+describe('the genome in the session', () => {
+
+    const recordingService = calls => new SessionService({
+        ensembleManager: {},
+        sceneManager: { renderStyle: 'render-style-ball-stick', setStructureAppearance() {} },
+        igvPanel: {},
+        juiceboxPanel: {},
+        trackMaterialProvider: {},
+        cameraLightingRig: {},
+        ensembleIngestionController: { ingestEnsemblePath: async (...args) => { calls.push(args) } }
+    })
+
+    it('reopens a shared session on the genome the ensemble opened with', async () => {
+        // A CNDB: only its datasource takes the caller's genome; a .sw keeps its header's.
+        SpacewalkGlobals.url = 'ensemble.cndb'
+        const writer = createService(hicDataset)
+        writer.ensembleManager.genomeAssembly = 'mm10'
+        const json = JSON.parse(JSON.stringify(writer.spacewalkToJSON()))
+
+        const calls = []
+        await recordingService(calls).loadSpacewalkSession(json)
+
+        expect(calls).toEqual([[ 'ensemble.cndb', '0', 'group', 'mm10' ]])
+    })
+
+    it('passes no caller genome for a session written before #164', async () => {
+        const old = { url: 'ensemble.cndb', traceKey: '3', ensembleGroupKey: 'replica1_chr7', renderStyle: 'render-style-ball-stick', panelVisibility: {} }
+
+        const calls = []
+        await recordingService(calls).loadSpacewalkSession(old)
+
+        expect(calls).toEqual([[ 'ensemble.cndb', '3', 'replica1_chr7', undefined ]])
+    })
+
+})

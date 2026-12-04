@@ -152,7 +152,7 @@ describe('attachViewerToRoom', () => {
             const viewer = fakeViewer()
             const room = attached(viewer)
             await room.sends(roomState({ ensemble: ensemble() }))
-            expect(viewer.ensembleIngestionController.ingestEnsemblePath).toHaveBeenCalledWith(URL_A, '0', undefined)
+            expect(viewer.ensembleIngestionController.ingestEnsemblePath).toHaveBeenCalledWith(URL_A, '0', undefined, undefined)
             expect(room.realized()[0]).toMatchObject({ kind: 'trace', result: { outcome: 'drawn' } })
         })
 
@@ -231,7 +231,7 @@ describe('attachViewerToRoom', () => {
             const room = attached(viewer)
             await room.sends(roomState({ ensemble: ensemble() }))
             await room.sends(roomState({ ensemble: ensemble({ groupKey: 'g2', traceKey: '3' }) }), 2)
-            expect(viewer.ensembleIngestionController.ingestEnsemblePath).toHaveBeenLastCalledWith(URL_A, '3', 'g2')
+            expect(viewer.ensembleIngestionController.ingestEnsemblePath).toHaveBeenLastCalledWith(URL_A, '3', 'g2', undefined)
         })
 
         it('applies structure appearance and viewer settings to what is shown', async () => {

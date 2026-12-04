@@ -209,6 +209,9 @@ class SessionService {
 
         const spacewalk = { url: SpacewalkGlobals.url }
 
+        // The resolved genome, so a CNDB opened with a caller's genome reopens on it (#164).
+        spacewalk.genome = this.ensembleManager.genomeAssembly
+
         spacewalk.locus = { ...this.ensembleManager.locus }
         spacewalk.traceKey = this.ensembleManager.currentIndex.toString()
         spacewalk.ensembleGroupKey = this.ensembleManager.datasource.currentEnsembleGroupKey
