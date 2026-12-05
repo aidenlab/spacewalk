@@ -28,7 +28,7 @@ _Accepted shorthand_: region, window
 A stretch of the genomic span with no genomic extent — data absent, or a defect deliberately ignored. Gaps exist only in base-pair space; the ramp is laid out by index, so every interpolant lands in a region. A **ball** is still drawn at a gap, undersized; a **stick** bridges straight across it.
 
 **Locus**:
-The genomic span the loaded ensemble covers, as a whole.
+The genomic span the current ensemble group covers, as a whole. In a `.sw` ensemble it is usually the span of the whole ensemble; in a **CNDB** ensemble it is one chromosome, and stepping to another chromosome's group changes it.
 
 **`.sw`**:
 Spacewalk's own HDF5 file format, and the one it is built around.
@@ -38,6 +38,10 @@ The Nucleome Data Bank format (`.cndb`, HDF5), used by ENCODE for simulated ("ph
 
 **Replica**:
 One independent simulation run in a **CNDB** ensemble. A replica holds one chain per chromosome, so a CNDB ensemble group is one replica's chain for one chromosome.
+
+**Physical-modeling annotation**:
+ENCODE's record for one simulated sample, of annotation type "physical modeling". It holds three files: the CNDB ensemble, its simulated contact map, and the subcompartment BED the simulation was driven by. The CNDB is the reason Spacewalk reads it; the other two are its **companions**, which a person may or may not want alongside. Only while companions are shown beside their own CNDB does Spacewalk drive the locus: IGV and Juicebox, with everything they show, follow the chromosome Spacewalk is on. Nowhere else are the viewers required to share a locus.
+_Avoid_: set, bundle, triple, annotation (alone — a BED track is an annotation too)
 
 ### Coordinates
 
@@ -105,6 +109,10 @@ A contact map computed on demand from the loaded ensemble's traces, rendered by 
 
 **Live distance map**:
 A distance matrix computed on demand from the same traces, rendered by Spacewalk. Derived alongside the live contact map, never separately.
+
+**Simulated contact map**:
+A contact map computed from an ensemble's traces ahead of time, by whoever made the ensemble, and published beside it as a `.hic` file; Juicebox renders it. It is not measured, so it is not a Hi-C map, and it is not computed by Spacewalk, so it is not a live contact map. Its use is to set it beside the measured Hi-C map of the same sample. ENCODE labels it "fold over change matrix".
+_Avoid_: Hi-C map, in-silico Hi-C (ENCODE's step name, not a term here)
 
 ### Linkage
 
