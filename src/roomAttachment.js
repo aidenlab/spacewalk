@@ -98,13 +98,13 @@ function attachViewerToRoom(viewer, { server, room, onStatus, createSocket }) {
         // The Room names no group until a Viewer reports the default it opened: that group, once known.
         const wanted = null === groupKey && url === shown.url ? defaultGroupKey : groupKey
 
-        // Back to a default group, or a group and trace at once, is a load as much as a new ensemble is.
+        // A group not yet known, or a group and trace at once, is a load as much as a new ensemble is.
         const isGroupChange = wanted !== shown.groupKey
         if (url !== shown.url || (isGroupChange && (null === wanted || null !== traceKey))) {
             await withSpinner(() => restoreSpacewalkSession(viewer, {
                 url,
                 traceKey: key,
-                ensembleGroupKey: groupKey ?? undefined,
+                ensembleGroupKey: wanted ?? undefined,
                 renderStyle: RENDER_STYLE_ON_PAGE[ renderStyle ],
                 structureAppearance,
             }))
@@ -141,6 +141,9 @@ function attachViewerToRoom(viewer, { server, room, onStatus, createSocket }) {
             return { didRebuild: await drawEnsemble(ensemble, renderStyle, structureAppearance) }
         } catch (error) {
             failedPlace = place
+            // A draw that throws may have left the datasource part-way to the other place: what
+            // the page shows is no longer known, so the next place is loaded whole.
+            shown.url = undefined
             return { didRebuild: false, failure: error.message }
         }
     }

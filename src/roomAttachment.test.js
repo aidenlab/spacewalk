@@ -211,6 +211,23 @@ describe('attachViewerToRoom', () => {
             expect(room.realized()[1]).toMatchObject({ kind: null, groupKey: null, groupKeys: null, result: { outcome: 'failed' } })
         })
 
+        it('loads whole the ensemble it showed before a load that failed, and reports that ensemble\'s group', async () => {
+            const viewer = fakeViewer()
+            const room = attached(viewer)
+            await room.sends(roomState({ ensemble: ensemble() }))
+            const ingestA = viewer.ensembleIngestionController.ingestEnsemblePath
+            // The failed load swapped the datasource before it threw.
+            viewer.ensembleIngestionController.ingestEnsemblePath = vi.fn(async () => {
+                viewer.ensembleManager.datasource = { isPointCloud: false, ensembleGroupKeys: [ 'b1' ], currentEnsembleGroupKey: 'b1' }
+                throw new Error('no trace 9')
+            })
+            await room.sends(roomState({ ensemble: ensemble({ url: 'https://host/b.sw', traceKey: '9' }) }), 2)
+            viewer.ensembleIngestionController.ingestEnsemblePath = ingestA
+            await room.sends(roomState({ ensemble: ensemble() }), 3)
+            expect(ingestA).toHaveBeenCalledTimes(2)
+            expect(room.realized()[2]).toMatchObject({ groupKey: 'g1', groupKeys: [ 'g1', 'g2', 'g3' ] })
+        })
+
         it('loads the ensemble, with the first trace by default, and reports its kind', async () => {
             const viewer = fakeViewer()
             const room = attached(viewer)
