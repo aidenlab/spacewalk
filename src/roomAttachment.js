@@ -67,15 +67,27 @@ function attachViewerToRoom(viewer, { server, room, onStatus, createSocket }) {
     // The connection has just opened: once drawn, the page wants the holder's pose.
     let isNewConnection = false
 
+    // The group the ensemble shown opened when a load named none, once the page has opened it.
+    let defaultGroupKey = null
+
     // The place in an ensemble that would not load. The Room keeps naming it; fetching
     // it again for every later version would not help, and it is reported once.
     let failedPlace = null
 
     const isPointCloud = () => true === ensembleManager.datasource?.isPointCloud
 
-    const kind = () => {
-        if (failedPlace || !ensembleManager.datasource) return null
-        return isPointCloud() ? 'point-cloud' : 'trace'
+    // What the page learned of the ensemble it shows, for the Room (spacewalk-mcp ADR 0007):
+    // its kind, the current ensemble group, and every group key it holds. Nothing, while the
+    // page cannot show the place the Room names.
+    function learned() {
+        const datasource = ensembleManager.datasource
+        if (failedPlace || !datasource) return { kind: null, groupKey: null, groupKeys: null }
+        return {
+            kind: isPointCloud() ? 'point-cloud' : 'trace',
+            groupKey: datasource.currentEnsembleGroupKey ?? null,
+            // A copy: the group menu sorts the datasource's list in place.
+            groupKeys: datasource.ensembleGroupKeys ? [ ...datasource.ensembleGroupKeys ] : null,
+        }
     }
 
     // Resolves to whether the structure was rebuilt, which frames it.
@@ -83,9 +95,12 @@ function attachViewerToRoom(viewer, { server, room, onStatus, createSocket }) {
 
         const key = traceKey ?? '0'
 
+        // The Room names no group until a Viewer reports the default it opened: that group, once known.
+        const wanted = null === groupKey && url === shown.url ? defaultGroupKey : groupKey
+
         // Back to a default group, or a group and trace at once, is a load as much as a new ensemble is.
-        const isGroupChange = groupKey !== shown.groupKey
-        if (url !== shown.url || (isGroupChange && (null === groupKey || null !== traceKey))) {
+        const isGroupChange = wanted !== shown.groupKey
+        if (url !== shown.url || (isGroupChange && (null === wanted || null !== traceKey))) {
             await withSpinner(() => restoreSpacewalkSession(viewer, {
                 url,
                 traceKey: key,
@@ -94,14 +109,18 @@ function attachViewerToRoom(viewer, { server, room, onStatus, createSocket }) {
                 structureAppearance,
             }))
         } else if (isGroupChange) {
-            await ensembleIngestionController.ingestEnsembleGroup(groupKey)
+            await ensembleIngestionController.ingestEnsembleGroup(wanted)
         } else if (key !== shown.traceKey) {
             await traceSelector.selectTrace(parseInt(key, 10))
         } else {
             return false
         }
 
-        Object.assign(shown, { url, groupKey, traceKey: key })
+        // The group opened, named: for a load that named none, the datasource's default (ADR 0007).
+        const opened = ensembleManager.datasource?.currentEnsembleGroupKey ?? wanted
+        if (url !== shown.url) defaultGroupKey = null
+        if (null === wanted) defaultGroupKey = opened
+        Object.assign(shown, { url, groupKey: opened, traceKey: key })
         // Another Viewer's highlight belonged to the trace that was shown. The pointer's next move brings the new one's.
         highlightController.clearRemote()
         return true
@@ -197,7 +216,7 @@ function attachViewerToRoom(viewer, { server, room, onStatus, createSocket }) {
 
         const failure = ensembleFailure ?? renderStyleFailure
 
-        return undefined === failure ? { kind: kind() } : { kind: kind(), failure }
+        return undefined === failure ? learned() : { ...learned(), failure }
     }
 
     const remote = attachRemote({

@@ -50,6 +50,14 @@ function ensemble(overrides = {}) {
     return { url: URL_A, groupKey: null, traceKey: null, kind: null, ...overrides }
 }
 
+const GROUP_KEYS = [ 'g1', 'g2', 'g3' ]
+
+// What a datasource holds once it has opened an ensemble: its group keys, and the
+// group it opened, which is its default when none is named.
+function openedDatasource(groupKey, defaultGroupKey = GROUP_KEYS[ 0 ]) {
+    return { isPointCloud: false, ensembleGroupKeys: [ ...GROUP_KEYS ], currentEnsembleGroupKey: groupKey ?? defaultGroupKey }
+}
+
 class FakeRig extends EventDispatcher {
     object = { position: new Vector3(1, 2, 3) }
     target = new Vector3(0, 0, 0)
@@ -82,8 +90,8 @@ function fakeViewer() {
             highlightController: new HighlightController(),
         },
         ensembleIngestionController: {
-            ingestEnsemblePath: vi.fn(async () => { viewer.ensembleManager.datasource = { isPointCloud: false } }),
-            ingestEnsembleGroup: vi.fn(async () => {}),
+            ingestEnsemblePath: vi.fn(async (url, traceKey, groupKey) => { viewer.ensembleManager.datasource = openedDatasource(groupKey) }),
+            ingestEnsembleGroup: vi.fn(async groupKey => { viewer.ensembleManager.datasource.currentEnsembleGroupKey = groupKey }),
         },
         traceSelector: { selectTrace: vi.fn(async () => {}) },
         cameraLightingRig: new FakeRig(),
@@ -142,10 +150,65 @@ describe('attachViewerToRoom', () => {
 
     describe('drawing a state', () => {
 
-        it('reports an empty Room drawn, with no kind', async () => {
+        it('reports an empty Room drawn, with no kind and no groups', async () => {
             const room = attached(fakeViewer())
             await room.sends(roomState())
-            expect(room.realized()).toEqual([{ type: 'realized', version: 1, kind: null, result: { outcome: 'drawn' } }])
+            expect(room.realized()).toEqual([{ type: 'realized', version: 1, kind: null, groupKey: null, groupKeys: null, result: { outcome: 'drawn' } }])
+        })
+
+        it('reports the group a load that names none opened, and every group key', async () => {
+            const room = attached(fakeViewer())
+            await room.sends(roomState({ ensemble: ensemble() }))
+            expect(room.realized()[0]).toMatchObject({ groupKey: 'g1', groupKeys: [ 'g1', 'g2', 'g3' ] })
+        })
+
+        it('reports the default group the datasource opened, which need not be the first key', async () => {
+            const viewer = fakeViewer()
+            // As a CNDB does: the lowest replica of the first chromosome.
+            viewer.ensembleIngestionController.ingestEnsemblePath = vi.fn(async (url, traceKey, groupKey) => {
+                viewer.ensembleManager.datasource = openedDatasource(groupKey, 'g2')
+            })
+            const room = attached(viewer)
+            await room.sends(roomState({ ensemble: ensemble() }))
+            expect(room.realized()[0]).toMatchObject({ groupKey: 'g2', groupKeys: [ 'g1', 'g2', 'g3' ] })
+        })
+
+        it('neither loads nor ingests again when the Room names the group the page opened', async () => {
+            const viewer = fakeViewer()
+            const room = attached(viewer)
+            await room.sends(roomState({ ensemble: ensemble() }))
+            await room.sends(roomState({ ensemble: ensemble({ groupKey: 'g1' }) }))
+            expect(viewer.ensembleIngestionController.ingestEnsemblePath).toHaveBeenCalledTimes(1)
+            expect(viewer.ensembleIngestionController.ingestEnsembleGroup).not.toHaveBeenCalled()
+            expect(viewer.traceSelector.selectTrace).not.toHaveBeenCalled()
+            expect(room.realized()[1]).toMatchObject({ groupKey: 'g1', result: { outcome: 'drawn' } })
+        })
+
+        it('reports the group it changes to', async () => {
+            const viewer = fakeViewer()
+            const room = attached(viewer)
+            await room.sends(roomState({ ensemble: ensemble() }))
+            await room.sends(roomState({ ensemble: ensemble({ groupKey: 'g3' }) }), 2)
+            expect(room.realized()[1]).toMatchObject({ groupKey: 'g3', groupKeys: [ 'g1', 'g2', 'g3' ] })
+        })
+
+        it('goes back to the default group it opened when a load of what is shown names none', async () => {
+            const viewer = fakeViewer()
+            const room = attached(viewer)
+            await room.sends(roomState({ ensemble: ensemble() }))
+            await room.sends(roomState({ ensemble: ensemble({ groupKey: 'g3' }) }), 2)
+            await room.sends(roomState({ ensemble: ensemble() }), 3, { version: 3, camera: null })
+            expect(viewer.ensembleIngestionController.ingestEnsembleGroup).toHaveBeenLastCalledWith('g1')
+            expect(room.realized()[2]).toMatchObject({ groupKey: 'g1' })
+        })
+
+        it('reports no groups for a load that failed, even with another ensemble still shown', async () => {
+            const viewer = fakeViewer()
+            const room = attached(viewer)
+            await room.sends(roomState({ ensemble: ensemble() }))
+            viewer.ensembleIngestionController.ingestEnsemblePath = vi.fn(async () => { throw new Error('404') })
+            await room.sends(roomState({ ensemble: ensemble({ url: 'https://host/b.sw' }) }), 2)
+            expect(room.realized()[1]).toMatchObject({ kind: null, groupKey: null, groupKeys: null, result: { outcome: 'failed' } })
         })
 
         it('loads the ensemble, with the first trace by default, and reports its kind', async () => {
@@ -356,7 +419,7 @@ describe('attachViewerToRoom', () => {
     describe('the camera, which the rig owns', () => {
 
         const camera = { position: { x: 9, y: 8, z: 7 }, target: { x: 1, y: 1, z: 1 } }
-        const place = { url: URL_A, groupKey: null, traceKey: '0' }
+        const place = { url: URL_A, groupKey: 'g1', traceKey: '0' }
 
         async function showing() {
             const viewer = fakeViewer()
@@ -396,6 +459,12 @@ describe('attachViewerToRoom', () => {
             const { room, rig } = await showing()
             room.tells({ type: 'camera-moved', place: { ...place, traceKey: null }, camera })
             expect(rig.object.position.toArray()).toEqual([ 9, 8, 7 ])
+        })
+
+        it('drops a pose at the Room\'s unnamed default, read before the Room named the group', async () => {
+            const { room, rig } = await showing()
+            room.tells({ type: 'camera-moved', place: { ...place, groupKey: null }, camera })
+            expect(rig.setPose).not.toHaveBeenCalled()
         })
 
         it('drops a pose for any other place', async () => {
@@ -466,7 +535,7 @@ describe('attachViewerToRoom', () => {
 
     describe('the highlight, which the Room relays and nobody keeps', () => {
 
-        const place = { url: URL_A, groupKey: null, traceKey: '0' }
+        const place = { url: URL_A, groupKey: 'g1', traceKey: '0' }
         const pointed = [ { index: 3, interpolant: 0.3 } ]
         const theirs = [ { index: 7, interpolant: 0.7 } ]
 
@@ -596,7 +665,7 @@ describe('attachViewerToRoom', () => {
             await vi.advanceTimersByTimeAsync(500)
             expect(room.sentOf('camera-released')).toEqual([{
                 type: 'camera-released',
-                place: { url: URL_A, groupKey: null, traceKey: '7' },
+                place: { url: URL_A, groupKey: 'g1', traceKey: '7' },
                 camera: { position: { x: 60, y: 2, z: 3 }, target: { x: 0, y: 0, z: 0 } },
             }])
         })
