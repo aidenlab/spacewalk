@@ -15,6 +15,9 @@ _Avoid_: dataset (Juicebox uses `dataset` for a Hi-C map, which is a different t
 **Ensemble group**:
 A named subset within an ensemble file; one group is current at a time, selected by its key. In a **CNDB** file each chain, one **replica**'s model of one chromosome, is an ensemble group.
 
+**Default ensemble group**:
+The group an ensemble opens to when no key is named: the first group of a `.sw` file, and the lowest replica of the first chromosome in a **CNDB** file. Only the Viewer that opened the file knows it; a Room names it once a Viewer has reported it (spacewalk-mcp ADR 0007).
+
 **Trace**:
 One measured 3D path through the genome — a single observation of the structure. An ensemble holds many.
 _Avoid_: model, structure (the 3D structure is what gets *rendered*, not a trace)
