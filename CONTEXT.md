@@ -46,6 +46,14 @@ One independent simulation run in a **CNDB** ensemble. A replica holds one chain
 ENCODE's record for one simulated sample, of annotation type "physical modeling". It holds three files: the CNDB ensemble, its simulated contact map, and the subcompartment BED the simulation was driven by. The CNDB is the reason Spacewalk reads it; the other two are its **companions**, which a person may or may not want alongside. Only while companions are shown beside their own CNDB does Spacewalk drive the locus: IGV and Juicebox, with everything they show, follow the chromosome Spacewalk is on. Nowhere else are the viewers required to share a locus.
 _Avoid_: set, bundle, triple, annotation (alone — a BED track is an annotation too)
 
+**Ensemble catalog**:
+The list of hosted ensembles a person can pick from by name without knowing a URL, arranged in **catalog sections**. It is one list, shared by the full app and by any agent driving a Viewer. It holds real datasets as well as demonstrations, so it is not a list of examples.
+_Avoid_: example ensembles, trace list, Load From List (that names the menu item that opens it)
+
+**Catalog section**:
+One named part of the ensemble catalog, grouping ensembles that share an origin, such as ENCODE's CNDB ensembles or the point clouds.
+_Avoid_: group (an ensemble group is a different thing), folder
+
 ### Coordinates
 
 **Interpolant**:
