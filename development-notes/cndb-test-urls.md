@@ -13,10 +13,6 @@ Two ways to load:
 - **File → Load URL:** paste only the part after `?file=`. Load URL takes a file
   URL, not a Spacewalk page URL.
 
-All 56 of ENCODE's CNDB files are also in **File → Load From List**, in the
-`ENCODE CNDB — physical modeling` section (see
-`cloudflare-storage/cloudflare-storage-howto.md`).
-
 ## Files
 
 **ENCFF841VHH: PC-3, 139.65 GB.** The reference file for #157: 439 chains

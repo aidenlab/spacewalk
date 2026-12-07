@@ -242,31 +242,26 @@ Because the manifest is hand-maintained, the two ways it can get out of sync:
 - **Bucket object not in the manifest** = simply doesn't appear — intended.
 
 This one-liner flags any manifest URL whose object isn't in the bucket (empty
-output = clean; anything printed is a dangling entry to fix). It checks only links
-into our bucket; the ENCODE CNDB section links to ENCODE's S3 and is skipped:
+output = clean; anything printed is a dangling entry to fix):
 
 ```bash
 rclone lsf r2:spacewalk-fixtures --recursive --files-only | sort > /tmp/bucket-keys.txt
-jq -r '.groups[].files[].url | select(startswith("https://pub-398373e8d1204c57beab2ae62ef6cc91.r2.dev/")) | sub("https://pub-398373e8d1204c57beab2ae62ef6cc91\\.r2\\.dev/"; "")' \
+jq -r '.groups[].files[].url | sub("https://pub-398373e8d1204c57beab2ae62ef6cc91\\.r2\\.dev/"; "")' \
   development-notes/cloudflare-storage/load-from-list.json | sort > /tmp/manifest-keys.txt
 comm -23 /tmp/manifest-keys.txt /tmp/bucket-keys.txt
 ```
 
 ### Regenerate the manifest from the bucket (current policy: list everything)
 
-The picker lists **every `.sw` in the bucket**, grouped by folder, plus one
-section that is not in the bucket: **`ENCODE CNDB — physical modeling`**, links to
-ENCODE's 56 CNDB files on ENCODE's own S3 (see below). So the bucket sections are
-a *projection of the bucket*, regenerated, not hand-edited, and the regenerate
-command carries the ENCODE section over from the current manifest unchanged.
-`wrangler` has no `r2 object list`, so enumerate with `rclone lsjson` and shape
-it with `jq` — this walks all folders, groups by the top-level prefix, derives
-each `name` from the filename, and appends the ENCODE section:
+The picker currently lists **every `.sw` in the bucket**, grouped by folder. That
+makes the manifest a *projection of the bucket*, so the maintenance model is
+"regenerate," not "hand-edit." `wrangler` has no `r2 object list`, so enumerate
+with `rclone lsjson` and shape it with `jq` — this walks all folders, groups by
+the top-level prefix, and derives each `name` from the filename:
 
 ```bash
-M=development-notes/cloudflare-storage/load-from-list.json
 rclone lsjson r2:spacewalk-fixtures --recursive --files-only \
-| jq --slurpfile current "$M" '
+| jq '
   [ .[] | select(.Path | endswith(".sw")) ]
   | map({
       dir:  (if (.Path | contains("/")) then (.Path | split("/")[0]) else "" end),
@@ -274,20 +269,16 @@ rclone lsjson r2:spacewalk-fixtures --recursive --files-only \
       url:  ("https://pub-398373e8d1204c57beab2ae62ef6cc91.r2.dev/" + .Path)
     })
   | group_by(.dir)
-  | { groups: (map({
+  | { groups: map({
         label: (.[0].dir
                  | if   . == ""               then "Traces — bucket root"
                    elif . == "olga-dudchenko"  then "Large ensembles — olga-dudchenko"
                    elif . == "pointcloud"      then "Point clouds — pointcloud"
                    else . end),
         files: map({ name, url })
-      })
-      + [ $current[0].groups[] | select(.label == "ENCODE CNDB — physical modeling") ])
-    }
-' > /tmp/load-from-list.json && mv /tmp/load-from-list.json "$M"
+      }) }
+' > development-notes/cloudflare-storage/load-from-list.json
 ```
-
-(It writes to a temporary file first because `jq` reads the current manifest.)
 
 Then push it with the `wrangler r2 object put` command above. Run this after every
 add/delete and the manifest stays in lockstep with the bucket — drift becomes
@@ -297,39 +288,11 @@ impossible by construction (the drift-check below should always come back clean)
 > - It lists **everything** — there's no curation. To hide a file, you'd delete it
 >   from the bucket, not the manifest. If you ever want a curated subset again,
 >   stop regenerating and hand-maintain instead.
-> - It **clobbers hand-edited names** in the bucket sections (back to raw
->   filenames) and the `label` mapping only covers the three known folders. Prettier names / size
+> - It **clobbers hand-edited names** (back to raw filenames) and the `label`
+>   mapping only covers the three known folders. Prettier names / size
 >   annotations have to be re-applied after each regen, or baked into the `jq`.
 > - It only includes objects that **actually exist** — a file whose upload is
 >   still in flight won't appear until you re-run it (e.g. the 89 GB MiChroM).
-
-### The ENCODE CNDB section
-
-ENCODE's 56 CNDB files (one per biosample, all GRCh38, 67–140 GB) are listed by
-link, not copied to the bucket. Each entry is named `<biosample> — <accession>`,
-and the `url` is ENCODE's S3 copy, which allows cross-origin range reads from
-any origin (the `encodeproject.org/.../@@download/` links are WAF-blocked, #155).
-Calu3 (ENCFF577IVZ) is marked `(partial, slow)`: it holds 139 of its 440 chains
-and takes minutes to open.
-
-The set has not changed since its 2023 release. If ENCODE ever adds files,
-rebuild the section from ENCODE's search and splice it in:
-
-```bash
-M=development-notes/cloudflare-storage/load-from-list.json
-curl -s -H "Accept: application/json" "https://www.encodeproject.org/search/?type=File&file_format=cndb&status=released&limit=all&field=accession&field=s3_uri&field=biosample_ontology.term_name" \
-| jq --slurpfile current "$M" '
-  { label: "ENCODE CNDB — physical modeling",
-    files: ( [ .["@graph"][] | {
-               name: (.biosample_ontology.term_name + " — " + .accession
-                      + (if .accession == "ENCFF577IVZ" then " (partial, slow)" else "" end)),
-               url:  (.s3_uri | sub("^s3://encode-public/"; "https://encode-public.s3.amazonaws.com/"))
-             } ] | sort_by(.name | ascii_downcase) ) } as $encode
-  | { groups: ( [ $current[0].groups[] | select(.label != $encode.label) ] + [ $encode ] ) }
-' > /tmp/load-from-list.json && mv /tmp/load-from-list.json "$M"
-```
-
-Then push the manifest as above.
 
 ---
 
