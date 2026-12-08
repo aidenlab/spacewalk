@@ -4,6 +4,9 @@ import { showGlobalSpinner, hideGlobalSpinner } from './utils/utils.js'
 import UIBootstrapper from "./initializers/uiBootstrapper.js"
 import PanelInitializer from "./initializers/panelInitializer.js"
 import assembleViewer from "./viewer.js"
+import CompanionOffer from "./companions/companionOffer.js"
+import LoadCompanionsAutomatically from "./companions/loadCompanionsAutomatically.js"
+import { fetchCatalogSections } from "./ensembleCatalog.js"
 
 /**
  * The full Spacewalk app: the 3D viewer, assembled by assembleViewer(), plus
@@ -30,6 +33,7 @@ class App {
         this.liveDistanceMapService = null;
         this.sessionService = null;
         this.sessionBootstrapper = null;
+        this.companionOffer = null;
 
         // Panels
         this.juiceboxPanel = null;
@@ -113,9 +117,31 @@ class App {
         });
 
         this.sessionBootstrapper = new SessionBootstrapper({
-            ensembleIngestionController: this.ensembleIngestionController,
+            loadFreshEnsemble: (...args) => this.loadFreshEnsemble(...args),
             sessionService: this.sessionService,
         });
+
+        const loadCompanionsAutomatically = new LoadCompanionsAutomatically(localStorage);
+        this.companionOffer = new CompanionOffer({
+            igvPanel: this.igvPanel,
+            juiceboxPanel: this.juiceboxPanel,
+            loadCompanionsAutomatically,
+            fetchCatalogSections,
+            root: document.getElementById('spacewalk-main'),
+        });
+        initializeLoadCompanionsAutomaticallyCheckbox(loadCompanionsAutomatically);
+    }
+
+    /**
+     * A fresh load the person started: Load URL, Load From List, local file,
+     * Dropbox, drag-and-drop, ?file= and the spacewalk-load postMessage. Once the
+     * ensemble is in, a CNDB with known companions gets the companion offer.
+     * Session restore, Share URLs, group changes and Rooms ingest directly and
+     * get no offer. Rejects if the ensemble cannot be loaded.
+     */
+    async loadFreshEnsemble(fileOrPath, traceKey, ensembleGroupKey, genome) {
+        await this.ensembleIngestionController.ingestEnsemblePath(fileOrPath, traceKey, ensembleGroupKey, genome);
+        this.companionOffer?.afterFreshLoad(fileOrPath);
     }
 
     initializePostMessageListener() {
@@ -136,7 +162,7 @@ class App {
 
             const file = new File([bytes], filename);
             try {
-                await this.ensembleIngestionController.ingestEnsemblePath(file, '0', undefined, genome);
+                await this.loadFreshEnsemble(file, '0', undefined, genome);
             } catch (error) {
                 console.error('Failed to load file from postMessage:', error)
                 hideGlobalSpinner()
@@ -171,13 +197,24 @@ class App {
             }
 
             try {
-                await this.ensembleIngestionController.ingestEnsemblePath(file, '0', undefined)
+                await this.loadFreshEnsemble(file, '0', undefined)
             } catch (error) {
                 console.error('Failed to load dropped file:', error)
                 hideGlobalSpinner()
             }
         })
     }
+}
+
+// The settings dropdown's "Load companions automatically" checkbox (full app only).
+function initializeLoadCompanionsAutomaticallyCheckbox(setting) {
+    const input = document.getElementById('spacewalk_load_companions_automatically');
+    input.checked = setting.get();
+    input.addEventListener('change', e => {
+        e.stopPropagation();
+        setting.set(input.checked);
+    });
+    setting.subscribe(on => { input.checked = on; });
 }
 
 export default App

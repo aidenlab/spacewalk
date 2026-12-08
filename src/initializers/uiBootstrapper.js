@@ -94,7 +94,7 @@ class UIBootstrapper {
         const fileLoader = {
             load: async fileOrPath => {
                 try {
-                    await this.appContext.ensembleIngestionController.ingestEnsemblePath(fileOrPath, '0', undefined);
+                    await this.appContext.loadFreshEnsemble(fileOrPath, '0', undefined);
                 } catch (error) {
                     const url = typeof fileOrPath === 'string' ? fileOrPath : undefined
                     const what = typeof fileOrPath === 'string'

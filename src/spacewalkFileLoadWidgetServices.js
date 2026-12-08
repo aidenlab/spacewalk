@@ -1,4 +1,5 @@
 import {FileUtils, URIUtils} from 'igv-utils'
+import { ENSEMBLE_CATALOG_URL, fetchCatalogSections } from './ensembleCatalog.js'
 import { ensembleGroupKeyAfterChromosomeChange, parseChainName, replicasForChromosome } from './datasource/cndb.js'
 
 let traceURLlModal
@@ -9,12 +10,6 @@ let ensembleGroupSelectElement
 // The ensemble-group picker: the flat select, or for CNDB the two-level
 // Chromosome, then Replica picker in its place. See development-notes/cndb.md.
 const ensembleGroupPicker = { flatElement: undefined, replicaElement: undefined, chromosomeSelect: undefined, replicaSelect: undefined, replicaCatalog: undefined, currentKey: undefined }
-
-// Single source of truth for the "Load From List" picker: a curated JSON array
-// of { name, url } entries living at the root of the Cloudflare R2 bucket. Add a
-// hosted .sw to the picker by editing that file and re-uploading it — no app
-// change or rebuild required. See development-notes/cloudflare-storage/.
-const TRACE_LIST_MANIFEST_URL = 'https://pub-398373e8d1204c57beab2ae62ef6cc91.r2.dev/load-from-list.json'
 
 function createSpacewalkFileLoaders ({ rootContainer, localFileInput, urlLoadModalId, traceModalId, ensembleGroupModalId, dropboxButton, fileLoader, getEnsembleIngestionController }) {
 
@@ -132,15 +127,11 @@ function createAndConfigureTraceSelectModal(parentElement, traceModalId, fileLoa
         spinner.style.display = 'block'
 
         try {
-            const response = await fetch(TRACE_LIST_MANIFEST_URL)
-            if (!response.ok) {
-                throw new Error(`${response.status} ${response.statusText}`)
-            }
-            const { groups } = await response.json()
-            populateTraceSelect(selectElement, groups)
+            const sections = await fetchCatalogSections()
+            populateTraceSelect(selectElement, sections)
             didPopulate = true
         } catch (error) {
-            console.error(`Could not load file list from ${TRACE_LIST_MANIFEST_URL}:`, error)
+            console.error(`Could not load file list from ${ENSEMBLE_CATALOG_URL}:`, error)
             const option = document.createElement('option')
             option.textContent = 'Could not load file list'
             option.disabled = true

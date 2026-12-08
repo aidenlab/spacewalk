@@ -1,6 +1,6 @@
 # CNDB companion offer
 
-**Status:** Proposal — #175
+**Status:** Implemented on `feat/cndb-companion-offer` — #175
 
 When a person loads an ENCODE CNDB in the full app, Spacewalk offers to load its
 **companions** too: the subcompartment BED and the simulated contact map (`.hic`) from
@@ -111,12 +111,14 @@ kept for the session.
 
 ## Implementation notes
 
-- **Hook point.** Every fresh load goes through
-  `EnsembleIngestionController.ingestEnsemblePath`; group changes go through
-  `ingestEnsembleGroup` and are excluded for free. Session restore
-  (`restoreSpacewalkSession`) also calls `ingestEnsemblePath`, so it needs an explicit
-  "no offer" flag. The Viewer page wires no offer at all (and has no IGV or Juicebox;
-  respect `viewerBoundary`).
+- **Hook point.** As built, the hook is `App.loadFreshEnsemble`, not
+  `ingestEnsemblePath`: it ingests, then calls `CompanionOffer.afterFreshLoad`. The
+  four fresh-load paths call it (the file loaders in `uiBootstrapper.js`, drag-and-drop
+  and the postMessage in `app.js`, `?file=` through `SessionBootstrapper`). Session
+  restore, Rooms and group changes still call the ingestion controller directly, so
+  "no offer" is the default and needs no flag. The ingestion controller belongs to the
+  viewer, which imports nothing of IGV or Juicebox, so the Viewer page cannot reach
+  the offer.
 - **The URL.** `SpacewalkGlobals.url` is the remote path and is `undefined` for a local
   File. The file name has to be threaded in for drag-and-drop and local loads.
 - **Loading.** `JuiceboxPanel.loadHicFile(url, name)` for the map. BED into IGV is
@@ -126,6 +128,13 @@ kept for the session.
   with the entry's companion URLs.
 - **Dialog.** No yes/no dialog exists yet. Build it on a Bootstrap modal, as
   `modal-utils.js` `configureModal` does, in the restrained style of the other modals.
+- **Code.** `src/companions/`: `companionCatalog.js` (pure: entry match and load plan,
+  tested), `companionOffer.js` (panel, loads, notice), `loadCompanionsAutomatically.js`
+  (the setting, key `spacewalk-load-companions-automatically`). The manifest fetch is
+  shared with Load From List in `src/ensembleCatalog.js`. The offer waits for
+  `IGVPanel.pendingEnsembleFollow`, because a genome swap removes IGV's tracks.
+  Juicebox keeps its tracks when a new map loads, so its BED is added only when it is
+  not there already.
 - **Testing.** The manifest-entry match (accession from URL or filename → entry) is
   invisible bookkeeping and worth a unit test beside `cndb.test.js`. The panel and the
   loads are checked by eye.
