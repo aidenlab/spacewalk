@@ -130,15 +130,18 @@ kept for the session.
   invisible bookkeeping and worth a unit test beside `cndb.test.js`. The panel and the
   loads are checked by eye.
 
-## Human step: regenerate the manifest
+## The manifest
 
+Regenerated on 2026-12-08. All 56 ENCODE entries in the repo copy carry
+`annotation`, `biosample` and `companions`. Each of ENCODE's 56 physical-modeling
+annotations holds exactly one `cndb`, one `bed` (`bed bed9`, "genome subcompartments")
+and one `hic`, all GRCh38, all with S3 URIs. The companion S3 URLs answer a ranged GET
+from the Origin `spacewalk.aidenlab.org` with `206` and `Access-Control-Allow-Origin: *`.
 The generator in
 [cloudflare-storage/cloudflare-storage-howto.md](cloudflare-storage/cloudflare-storage-howto.md)
-("The ENCODE CNDB section") lists CNDB files only. Extend it to read each CNDB's
-`dataset` (the `/annotations/ENCSR…/` it belongs to), then list that annotation's files
-and pick the `bed` and `hic` ones, mapping `s3_uri` to https as now. One search over all
-three formats, grouped by `dataset`, avoids 56 separate queries. That query has to be
-checked against ENCODE's search before it is written down. Then upload the manifest
-to R2 with `--cache-control no-cache`, as in
-[how-to-add-ensembles-to-load-from-list.html](how-to-add-ensembles-to-load-from-list.html),
-and update the howto's jq so the next rebuild keeps the companion fields.
+("The ENCODE CNDB section") now builds the companion fields from ENCODE's annotations,
+and it reproduces the committed manifest.
+
+**Human step:** upload it to R2 with `--cache-control no-cache`, as in
+[how-to-add-ensembles-to-load-from-list.html](how-to-add-ensembles-to-load-from-list.html).
+The fields are additive, so the live app and agents are unaffected until the offer ships.

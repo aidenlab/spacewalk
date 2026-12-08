@@ -192,227 +192,563 @@
       "files": [
         {
           "name": "A673 — ENCFF837YND",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/02/4f20cd70-8d00-4794-88f0-9cd6ecbbf059/ENCFF837YND.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/02/4f20cd70-8d00-4794-88f0-9cd6ecbbf059/ENCFF837YND.cndb",
+          "annotation": "ENCSR733UHL",
+          "biosample": "A673",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/72e6b3d3-088c-4acf-b563-8473880039a5/ENCFF037QTG.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/02/4473df6a-3373-4e62-93ba-c99f6e900aab/ENCFF790FVC.hic"
+          }
         },
         {
           "name": "activated CD8-positive, alpha-beta T cell — ENCFF858TTK",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/03/d0c739c6-3061-4dbc-933d-47935b0e841d/ENCFF858TTK.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/03/d0c739c6-3061-4dbc-933d-47935b0e841d/ENCFF858TTK.cndb",
+          "annotation": "ENCSR975SFD",
+          "biosample": "activated CD8-positive, alpha-beta T cell",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/8e2d7569-325b-4be7-b030-a2f7aabc94c4/ENCFF696OPS.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/03/375ac37a-a44b-4fb3-9a98-d92a7e71a9b8/ENCFF573ARG.hic"
+          }
         },
         {
           "name": "adrenal gland — ENCFF032BNI",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/2c4ff420-fbfa-45bf-9d0a-b9861b920bf5/ENCFF032BNI.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/2c4ff420-fbfa-45bf-9d0a-b9861b920bf5/ENCFF032BNI.cndb",
+          "annotation": "ENCSR068AHJ",
+          "biosample": "adrenal gland",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/bb77d3e9-44c8-478e-b4dd-97d02215f105/ENCFF700NGN.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/16/05503501-36ff-4573-8a9a-ae891f5caaee/ENCFF070RTY.hic"
+          }
         },
         {
           "name": "aorta — ENCFF856AQY",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/17/2ab4ed95-7e62-4de0-9ad0-00c809ad8e39/ENCFF856AQY.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/17/2ab4ed95-7e62-4de0-9ad0-00c809ad8e39/ENCFF856AQY.cndb",
+          "annotation": "ENCSR496VSK",
+          "biosample": "aorta",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/e311e451-9025-43a6-87cf-bee4ef9a9440/ENCFF926LCR.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/17/7638e25e-e9de-4a9b-ba4a-43b7662e2b58/ENCFF190HGN.hic"
+          }
         },
         {
           "name": "B cell — ENCFF939HZW",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/02/c9ceedea-63e0-4bc2-ae5c-49baad50de78/ENCFF939HZW.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/02/c9ceedea-63e0-4bc2-ae5c-49baad50de78/ENCFF939HZW.cndb",
+          "annotation": "ENCSR718CEV",
+          "biosample": "B cell",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/89148988-0692-4617-a822-1053e52c0f8d/ENCFF765AGX.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/02/4c6184a3-8d94-4bf4-9719-24e16b08d874/ENCFF336JDL.hic"
+          }
         },
         {
           "name": "body of pancreas — ENCFF514WPD",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/28/c46fb2ad-e528-4587-bceb-f73d90b54f5a/ENCFF514WPD.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/28/c46fb2ad-e528-4587-bceb-f73d90b54f5a/ENCFF514WPD.cndb",
+          "annotation": "ENCSR883RIY",
+          "biosample": "body of pancreas",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/ce305bb7-4ac2-4776-94c8-3934060e1a70/ENCFF569HQN.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/28/95776af2-e832-44bb-b17c-e9bfb956a7b6/ENCFF182ZCV.hic"
+          }
         },
         {
           "name": "breast epithelium — ENCFF056VSX",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/5f8861e5-1bbf-4a6c-a3eb-c6213f88b4c9/ENCFF056VSX.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/5f8861e5-1bbf-4a6c-a3eb-c6213f88b4c9/ENCFF056VSX.cndb",
+          "annotation": "ENCSR533FOT",
+          "biosample": "breast epithelium",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/311ffa52-dbbe-4700-bb5d-fa16afd1a4cd/ENCFF042TOC.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/16/f08f9735-59d6-425d-9f9c-ea8b3b055c64/ENCFF317QYQ.hic"
+          }
         },
         {
           "name": "Caco-2 — ENCFF871KWR",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/04/8620316e-296b-4956-ac31-89b8a4842157/ENCFF871KWR.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/04/8620316e-296b-4956-ac31-89b8a4842157/ENCFF871KWR.cndb",
+          "annotation": "ENCSR817QVR",
+          "biosample": "Caco-2",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/cc0041e8-267a-473b-a979-2344f8804386/ENCFF923YPT.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/04/047e9414-a794-46af-81e6-8bde618af26f/ENCFF791HSQ.hic"
+          }
         },
         {
           "name": "Calu3 — ENCFF577IVZ (partial, slow)",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/08/c2160dc9-039a-40bc-9470-85a3e1eda7e4/ENCFF577IVZ.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/08/c2160dc9-039a-40bc-9470-85a3e1eda7e4/ENCFF577IVZ.cndb",
+          "annotation": "ENCSR579DUT",
+          "biosample": "Calu3",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/2db960a9-2f14-4a41-98a2-ce6a93456f38/ENCFF436OQP.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/09/d7f5ca5e-c2d7-40d0-bd14-3fec225f6825/ENCFF887TKU.hic"
+          }
         },
         {
           "name": "CD14-positive monocyte — ENCFF322KXM",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/09/b86e69b4-e1c8-477e-a002-3fc08fe7db29/ENCFF322KXM.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/09/b86e69b4-e1c8-477e-a002-3fc08fe7db29/ENCFF322KXM.cndb",
+          "annotation": "ENCSR846LWQ",
+          "biosample": "CD14-positive monocyte",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/91f2a1e0-1a8d-4c5c-b44f-a63968d9f113/ENCFF868LWU.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/09/1822f6c1-e586-4698-bde1-47cd440550b1/ENCFF851DBB.hic"
+          }
         },
         {
           "name": "CD4-positive, alpha-beta memory T cell — ENCFF271TES",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/22/e6c8dab2-9d78-4cb5-af79-f090dd284118/ENCFF271TES.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/22/e6c8dab2-9d78-4cb5-af79-f090dd284118/ENCFF271TES.cndb",
+          "annotation": "ENCSR701VNR",
+          "biosample": "CD4-positive, alpha-beta memory T cell",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/68f5410b-c2ca-4bb2-a4f8-047cac6055c5/ENCFF954EEP.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/22/f7d80299-c938-41d5-943f-92ae155f9f31/ENCFF161OZP.hic"
+          }
         },
         {
           "name": "CD8-positive, alpha-beta T cell — ENCFF950RQA",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/dc94cd86-ffda-41e4-a8a7-7175cc4697cf/ENCFF950RQA.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/dc94cd86-ffda-41e4-a8a7-7175cc4697cf/ENCFF950RQA.cndb",
+          "annotation": "ENCSR631WLH",
+          "biosample": "CD8-positive, alpha-beta T cell",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/1a810a69-5052-4ae6-99b9-e06758815576/ENCFF755RMW.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/16/fffa57d9-d635-4ac2-9c79-81b881ea255f/ENCFF464VNK.hic"
+          }
         },
         {
           "name": "colonic mucosa — ENCFF292EXU",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/41a60679-ae10-4d82-98d5-87ceeca2b983/ENCFF292EXU.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/41a60679-ae10-4d82-98d5-87ceeca2b983/ENCFF292EXU.cndb",
+          "annotation": "ENCSR805TQN",
+          "biosample": "colonic mucosa",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/a7c5ca94-813a-492b-86e9-475a7bf0fbe3/ENCFF121URI.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/16/899404aa-c29d-480c-aa51-568613501c1d/ENCFF201KGL.hic"
+          }
         },
         {
           "name": "dorsolateral prefrontal cortex — ENCFF852KDB",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/3fc06c2e-42b1-4ae9-8bb7-2d242ad54047/ENCFF852KDB.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/3fc06c2e-42b1-4ae9-8bb7-2d242ad54047/ENCFF852KDB.cndb",
+          "annotation": "ENCSR687TNS",
+          "biosample": "dorsolateral prefrontal cortex",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/b0253621-24df-43a9-9dba-b65bc4e63bb1/ENCFF270OEV.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/14/78b6806b-223e-412e-a8a6-743084e86d48/ENCFF998OVB.hic"
+          }
         },
         {
           "name": "endothelial cell of umbilical vein — ENCFF218DER",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/09/43851433-5c68-49d8-8bcd-0303aa8ea553/ENCFF218DER.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/09/43851433-5c68-49d8-8bcd-0303aa8ea553/ENCFF218DER.cndb",
+          "annotation": "ENCSR683OJZ",
+          "biosample": "endothelial cell of umbilical vein",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/9e6eedf8-80c3-4e89-959d-9c1a4f46c26f/ENCFF980OFC.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/09/0af291df-354f-4a89-b4f3-1c4954b67dcb/ENCFF703IAR.hic"
+          }
         },
         {
           "name": "esophagus muscularis mucosa — ENCFF588ZQJ",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/11661af5-a75c-4f70-af34-070a8a39d4b3/ENCFF588ZQJ.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/11661af5-a75c-4f70-af34-070a8a39d4b3/ENCFF588ZQJ.cndb",
+          "annotation": "ENCSR442CRO",
+          "biosample": "esophagus muscularis mucosa",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/0d222d55-9446-4ba2-95af-d6a4ac4e9e11/ENCFF419EQZ.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/16/e65bf60e-8620-4c99-9099-33a4075832dd/ENCFF199QHK.hic"
+          }
         },
         {
           "name": "esophagus squamous epithelium — ENCFF776HUU",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/8e94e32f-845b-4e4a-9a66-e66cf559ec5e/ENCFF776HUU.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/8e94e32f-845b-4e4a-9a66-e66cf559ec5e/ENCFF776HUU.cndb",
+          "annotation": "ENCSR015IVE",
+          "biosample": "esophagus squamous epithelium",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/0a64405b-6d50-46b5-ad46-d0289582361e/ENCFF517CGY.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/16/f81fb3a1-ba1a-454e-bd4f-2583dd0b7276/ENCFF046GXO.hic"
+          }
         },
         {
           "name": "gastrocnemius medialis — ENCFF020FMK",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/b0f0a5f8-b4ba-478d-a242-7b9ca8c7a44c/ENCFF020FMK.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/b0f0a5f8-b4ba-478d-a242-7b9ca8c7a44c/ENCFF020FMK.cndb",
+          "annotation": "ENCSR617TAN",
+          "biosample": "gastrocnemius medialis",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/4dc40626-11df-4f7b-abac-49ccbe5d631f/ENCFF006DTW.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/17/5d5ac493-244c-42d2-90b7-bafea0dbcb40/ENCFF597CDJ.hic"
+          }
         },
         {
           "name": "HCT116 — ENCFF509UQN",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/15/3e22c99c-a0e7-4ad6-b425-fd48aa9f0921/ENCFF509UQN.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/15/3e22c99c-a0e7-4ad6-b425-fd48aa9f0921/ENCFF509UQN.cndb",
+          "annotation": "ENCSR383YQA",
+          "biosample": "HCT116",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/b6824151-6248-4256-90fc-9eb87f63f7b4/ENCFF076KWQ.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/16/6ee3062a-52ad-49c5-ac78-ef4c5b4a51fa/ENCFF763ZJJ.hic"
+          }
         },
         {
           "name": "head of caudate nucleus — ENCFF218TQP",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/0298fcda-1131-4c87-9d39-1b49948dab02/ENCFF218TQP.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/0298fcda-1131-4c87-9d39-1b49948dab02/ENCFF218TQP.cndb",
+          "annotation": "ENCSR761GLC",
+          "biosample": "head of caudate nucleus",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/e48043dd-6e2d-4d29-b523-8edfff72784e/ENCFF645OOW.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/16/1b74ce29-1de8-4ca2-8fdc-9cddda59dc77/ENCFF755ALU.hic"
+          }
         },
         {
           "name": "heart left ventricle — ENCFF753VDF",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/15/74b4f5a0-0829-4bae-a755-9b58a4e91d6f/ENCFF753VDF.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/15/74b4f5a0-0829-4bae-a755-9b58a4e91d6f/ENCFF753VDF.cndb",
+          "annotation": "ENCSR422VHJ",
+          "biosample": "heart left ventricle",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/7cfda01d-c367-4fed-8d32-16e1f4ed562e/ENCFF998QJI.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/15/c717f5c6-f284-4e96-9d0d-a635f5a4afbd/ENCFF711UOQ.hic"
+          }
         },
         {
           "name": "heart right ventricle — ENCFF334CCK",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/15/1ca9f03d-dd18-4b7b-a896-1b5f7d40d24a/ENCFF334CCK.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/15/1ca9f03d-dd18-4b7b-a896-1b5f7d40d24a/ENCFF334CCK.cndb",
+          "annotation": "ENCSR459IET",
+          "biosample": "heart right ventricle",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/f80ae26c-6567-48b8-9e9c-c997242bda44/ENCFF007DPN.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/15/1284b87e-9856-42b6-87f8-ecdb531f8e0c/ENCFF813JPO.hic"
+          }
         },
         {
           "name": "HepG2 — ENCFF183LPD",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/17/b2b65321-dbdf-493c-821b-399c3de42298/ENCFF183LPD.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/17/b2b65321-dbdf-493c-821b-399c3de42298/ENCFF183LPD.cndb",
+          "annotation": "ENCSR140LZQ",
+          "biosample": "HepG2",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/f11bd614-c44a-4caa-ad8b-b5c8f3c7bcd4/ENCFF832NEC.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/17/262b47d8-b0c3-4816-b65d-5fa8ca87bc50/ENCFF671QEM.hic"
+          }
         },
         {
           "name": "IMR-90 — ENCFF424UDW",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/17/2de6ba3d-eb7a-4c4f-9d03-41cf0e00df93/ENCFF424UDW.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/17/2de6ba3d-eb7a-4c4f-9d03-41cf0e00df93/ENCFF424UDW.cndb",
+          "annotation": "ENCSR641AMG",
+          "biosample": "IMR-90",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/0794fe08-50ea-4d6e-a42c-bd64b49668a0/ENCFF174SZW.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/17/2de115b4-0125-4976-bc34-9e10d0b3e167/ENCFF376IDD.hic"
+          }
         },
         {
           "name": "K562 — ENCFF026DPP",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/15/3cd853f0-50ed-4285-9bc4-2b75d97da6b9/ENCFF026DPP.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/15/3cd853f0-50ed-4285-9bc4-2b75d97da6b9/ENCFF026DPP.cndb",
+          "annotation": "ENCSR263QVZ",
+          "biosample": "K562",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/3d41d9fa-da0c-4b9c-9ef9-f5397e8c339a/ENCFF470JIA.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/16/168fce78-6f80-477e-97c7-731b0350ac3b/ENCFF466PID.hic"
+          }
         },
         {
           "name": "left lung — ENCFF385HZM",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/15/8f4543fe-1c34-4f18-ab48-77a355a8e1e9/ENCFF385HZM.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/15/8f4543fe-1c34-4f18-ab48-77a355a8e1e9/ENCFF385HZM.cndb",
+          "annotation": "ENCSR271XGV",
+          "biosample": "left lung",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/a551882e-105d-4d92-9015-8ae8215383a4/ENCFF044PGZ.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/15/54010a7a-e7ee-4ed3-b367-fef67782b5dd/ENCFF923UAG.hic"
+          }
         },
         {
           "name": "left ventricle myocardium inferior — ENCFF200TWF",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/15/4a76a9bb-d2b8-4a11-aa7c-6279d5842dcc/ENCFF200TWF.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/15/4a76a9bb-d2b8-4a11-aa7c-6279d5842dcc/ENCFF200TWF.cndb",
+          "annotation": "ENCSR197SDL",
+          "biosample": "left ventricle myocardium inferior",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/fb8bcbc0-4e62-40d4-857a-b7c57b82b882/ENCFF272LST.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/15/1f17b879-d897-4426-8d8a-166af98c6eea/ENCFF009ALG.hic"
+          }
         },
         {
           "name": "lower lobe of left lung — ENCFF949UTI",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/3ce9ceba-1795-49c3-a14b-3dc526ac55b6/ENCFF949UTI.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/3ce9ceba-1795-49c3-a14b-3dc526ac55b6/ENCFF949UTI.cndb",
+          "annotation": "ENCSR855AOE",
+          "biosample": "lower lobe of left lung",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/336f9aad-8184-4efe-9d70-133f2eeb6b10/ENCFF847YPU.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/15/c0fc6d6b-3d3b-4486-a2e9-299184b8f6c3/ENCFF779IPQ.hic"
+          }
         },
         {
           "name": "lower lobe of right lung — ENCFF271AJT",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/23/053b9134-6b53-4b20-8fd1-eb9409635262/ENCFF271AJT.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/23/053b9134-6b53-4b20-8fd1-eb9409635262/ENCFF271AJT.cndb",
+          "annotation": "ENCSR966HUM",
+          "biosample": "lower lobe of right lung",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/83624188-dc69-4514-bb4a-e54ab0c7baf8/ENCFF825LUD.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/23/34d29ead-248e-4cd9-a8c7-1c49be7c2404/ENCFF196AMP.hic"
+          }
         },
         {
           "name": "mammary epithelial cell — ENCFF479PGQ",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/2899c3cf-00d1-4805-b794-a6733243bede/ENCFF479PGQ.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/2899c3cf-00d1-4805-b794-a6733243bede/ENCFF479PGQ.cndb",
+          "annotation": "ENCSR222CFE",
+          "biosample": "mammary epithelial cell",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/93b68463-42ed-4fbf-91ae-492709452641/ENCFF607IOW.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/14/e7b4c58a-f6a5-4f79-be42-3872116a0f6c/ENCFF026IJF.hic"
+          }
         },
         {
           "name": "MCF-7 — ENCFF930AUL",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/4884d26c-cf14-4183-9043-5014d365a497/ENCFF930AUL.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/4884d26c-cf14-4183-9043-5014d365a497/ENCFF930AUL.cndb",
+          "annotation": "ENCSR959NOZ",
+          "biosample": "MCF-7",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/962c7320-6919-44b3-b800-9dff01e8bc87/ENCFF751XZV.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/14/1d5d5e9d-df45-4229-92de-2bd614705f6d/ENCFF954VQK.hic"
+          }
         },
         {
           "name": "mucosa of descending colon — ENCFF819YXL",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/ef32d697-25e6-40cd-becc-7881c96991b8/ENCFF819YXL.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/ef32d697-25e6-40cd-becc-7881c96991b8/ENCFF819YXL.cndb",
+          "annotation": "ENCSR053UNK",
+          "biosample": "mucosa of descending colon",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/bc80e193-36fa-4122-a7ff-a9796e7dfb4c/ENCFF142BTS.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/14/b1973d78-2c0b-4828-925f-f82593895a9f/ENCFF976MHM.hic"
+          }
         },
         {
           "name": "naive thymus-derived CD4-positive, alpha-beta T cell — ENCFF870MUN",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/23/8d918b2d-d695-474f-8b7e-b9043566b814/ENCFF870MUN.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/23/8d918b2d-d695-474f-8b7e-b9043566b814/ENCFF870MUN.cndb",
+          "annotation": "ENCSR865AOR",
+          "biosample": "naive thymus-derived CD4-positive, alpha-beta T cell",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/713dd300-1723-410f-ac1e-7f016809787f/ENCFF775CZG.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/23/5a94dd5d-85bf-4e63-bb2a-82a77fe448b8/ENCFF207EZH.hic"
+          }
         },
         {
           "name": "natural killer cell — ENCFF895IQC",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/17/5dc74aa1-1545-4352-b944-e19afd516051/ENCFF895IQC.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/17/5dc74aa1-1545-4352-b944-e19afd516051/ENCFF895IQC.cndb",
+          "annotation": "ENCSR189IEN",
+          "biosample": "natural killer cell",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/ff51faa4-8a3d-4674-a2e5-b8cbd30da0a2/ENCFF598QSY.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/17/067fd464-5042-4508-953e-4ef50b9bcabb/ENCFF461MZF.hic"
+          }
         },
         {
           "name": "OCI-LY7 — ENCFF570AOA",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/22/8c1645e5-4112-4862-94a2-89ea60f457aa/ENCFF570AOA.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/22/8c1645e5-4112-4862-94a2-89ea60f457aa/ENCFF570AOA.cndb",
+          "annotation": "ENCSR410HYF",
+          "biosample": "OCI-LY7",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/b942e1b5-890e-417b-88ae-a1e5aa832a1f/ENCFF459SFE.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/22/13d57a56-b214-4468-9c7b-7fbf960e820b/ENCFF812TUH.hic"
+          }
         },
         {
           "name": "ovary — ENCFF019KHV",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/cecb2dd5-95f1-4dd3-8f16-2ff2d82c05eb/ENCFF019KHV.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/cecb2dd5-95f1-4dd3-8f16-2ff2d82c05eb/ENCFF019KHV.cndb",
+          "annotation": "ENCSR627RUE",
+          "biosample": "ovary",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/e5d9c1e7-a9e2-4b70-99e3-c19930872b59/ENCFF441AOJ.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/14/01e86f9b-a3a0-4416-96df-98384bb55802/ENCFF997WVU.hic"
+          }
         },
         {
           "name": "Panc1 — ENCFF764BAH",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/8fdac15b-396b-4faa-8425-67c3277b3cb9/ENCFF764BAH.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/8fdac15b-396b-4faa-8425-67c3277b3cb9/ENCFF764BAH.cndb",
+          "annotation": "ENCSR924KOG",
+          "biosample": "Panc1",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/da42b921-ca5c-4978-b86a-d8a5c1742052/ENCFF921YAH.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/14/db1f4e4c-8525-456e-9c38-5fee442ce796/ENCFF117ZYF.hic"
+          }
         },
         {
           "name": "pancreas — ENCFF115GPG",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/2adbf33e-fff0-4b77-be91-c67b4fb5d6d1/ENCFF115GPG.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/2adbf33e-fff0-4b77-be91-c67b4fb5d6d1/ENCFF115GPG.cndb",
+          "annotation": "ENCSR347MFI",
+          "biosample": "pancreas",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/ad89225b-1154-40a3-8ca1-6d25e8cddfa9/ENCFF947UPN.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/14/fed4cc49-25e0-492f-8a46-51b7dee0860a/ENCFF528AXE.hic"
+          }
         },
         {
           "name": "PC-3 — ENCFF841VHH",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/17/a6006ef4-9ee3-4c1f-a8f9-008496605cb8/ENCFF841VHH.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/17/a6006ef4-9ee3-4c1f-a8f9-008496605cb8/ENCFF841VHH.cndb",
+          "annotation": "ENCSR381YQS",
+          "biosample": "PC-3",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/dbe40f9d-5af7-4bb0-849f-c5750756d54a/ENCFF578FCN.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/17/ced2b388-2194-41aa-bd23-e4fb9aaf0984/ENCFF377MNV.hic"
+          }
         },
         {
           "name": "PC-9 — ENCFF837BAQ",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/8f0a5c04-e1f5-408b-8bec-13b3e9932ddc/ENCFF837BAQ.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/8f0a5c04-e1f5-408b-8bec-13b3e9932ddc/ENCFF837BAQ.cndb",
+          "annotation": "ENCSR129IFV",
+          "biosample": "PC-9",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/1b3268e4-37e4-4744-bfc9-4cc960ee52a1/ENCFF223MTG.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/16/70c17a33-4f07-4951-8b2f-666c0836adb0/ENCFF684GDW.hic"
+          }
         },
         {
           "name": "placenta — ENCFF161KFG",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/107870ff-24aa-4630-9cc7-6814bb846ed1/ENCFF161KFG.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/107870ff-24aa-4630-9cc7-6814bb846ed1/ENCFF161KFG.cndb",
+          "annotation": "ENCSR038IIO",
+          "biosample": "placenta",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/01998c69-7389-4e64-8960-25862f0b4439/ENCFF973LIS.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/14/83b0cf75-bd04-4407-b864-27b6b52664b7/ENCFF736DYG.hic"
+          }
         },
         {
           "name": "posterior cingulate gyrus — ENCFF997GOL",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/d163b5ce-2e8a-4c3b-80c8-a64d6b88c0a5/ENCFF997GOL.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/d163b5ce-2e8a-4c3b-80c8-a64d6b88c0a5/ENCFF997GOL.cndb",
+          "annotation": "ENCSR621DMQ",
+          "biosample": "posterior cingulate gyrus",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/80788940-4980-484c-97ce-1d36a46ed8b1/ENCFF103YYB.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/16/6aa46c7b-2501-4e32-95d1-6ed36400d258/ENCFF384KAH.hic"
+          }
         },
         {
           "name": "prostate gland — ENCFF820UTL",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/13/13a1a346-f816-406d-b008-21fd16bb9b5b/ENCFF820UTL.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/13/13a1a346-f816-406d-b008-21fd16bb9b5b/ENCFF820UTL.cndb",
+          "annotation": "ENCSR621GAK",
+          "biosample": "prostate gland",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/2c9a43fc-f073-4ce8-b0ac-5469fb328b02/ENCFF601JXM.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/14/93eece75-e43c-4407-b5c9-fe80e5fab803/ENCFF057NJM.hic"
+          }
         },
         {
           "name": "psoas muscle — ENCFF982STJ",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/13/433e0294-200c-44ce-8ec8-233fcbdd90b9/ENCFF982STJ.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/13/433e0294-200c-44ce-8ec8-233fcbdd90b9/ENCFF982STJ.cndb",
+          "annotation": "ENCSR318QQC",
+          "biosample": "psoas muscle",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/3465b12e-3574-4d36-b79e-47e8247b00df/ENCFF395BHA.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/13/f6c775e0-d54f-49b3-9d19-097641fa0c50/ENCFF930WST.hic"
+          }
         },
         {
           "name": "right cardiac atrium — ENCFF851KLF",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/13/9c0830fd-0dfb-451b-b466-17c7234c72f0/ENCFF851KLF.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/13/9c0830fd-0dfb-451b-b466-17c7234c72f0/ENCFF851KLF.cndb",
+          "annotation": "ENCSR466MEA",
+          "biosample": "right cardiac atrium",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/2e00b4cc-6f57-440d-8e64-8bc58ea20bd2/ENCFF643NXG.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/13/5125691b-7231-45e2-9171-4f67a23ac4f4/ENCFF922APW.hic"
+          }
         },
         {
           "name": "right lobe of liver — ENCFF200YBV",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/13/6f5ecb56-eb26-4caa-a4d4-8bd32ca0578a/ENCFF200YBV.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/13/6f5ecb56-eb26-4caa-a4d4-8bd32ca0578a/ENCFF200YBV.cndb",
+          "annotation": "ENCSR832PXY",
+          "biosample": "right lobe of liver",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/3ca94707-5cde-4f23-8774-1e11b0106cb3/ENCFF227TTG.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/13/da0ea850-b8dd-42ba-9d74-e16c67aba820/ENCFF949HWO.hic"
+          }
         },
         {
           "name": "sigmoid colon — ENCFF862QVA",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/10/5596c0c1-cc5d-4ae7-ae7c-163a8b63ea71/ENCFF862QVA.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/10/5596c0c1-cc5d-4ae7-ae7c-163a8b63ea71/ENCFF862QVA.cndb",
+          "annotation": "ENCSR798KLT",
+          "biosample": "sigmoid colon",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/c0b190da-afaa-4f3a-99c5-fcfd7ea61321/ENCFF930BDK.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/03/01/5f39eb49-f34b-44f5-93a1-b6dc98a77ab5/ENCFF073ECQ.hic"
+          }
         },
         {
           "name": "spleen — ENCFF297FZU",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/10/88a65f90-014d-4ecb-b84a-4601d26dc520/ENCFF297FZU.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/10/88a65f90-014d-4ecb-b84a-4601d26dc520/ENCFF297FZU.cndb",
+          "annotation": "ENCSR144EJV",
+          "biosample": "spleen",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/13aaf74d-cca9-4544-a48d-7f66f2842d8a/ENCFF210IEF.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/03/01/f192981e-d05d-42a0-9ce4-6e0e35e88dbf/ENCFF415XBV.hic"
+          }
         },
         {
           "name": "stomach — ENCFF300NXB",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/10/a57a18f4-2bde-4681-a0c7-e248f5ec1ed1/ENCFF300NXB.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/10/a57a18f4-2bde-4681-a0c7-e248f5ec1ed1/ENCFF300NXB.cndb",
+          "annotation": "ENCSR909YUX",
+          "biosample": "stomach",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/4f45f475-c1ae-4350-bb75-5556e82b0689/ENCFF963ZUJ.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/10/5982b757-4975-4748-b5b4-1db38bf0e5d3/ENCFF421PIA.hic"
+          }
         },
         {
           "name": "testis — ENCFF736JVS",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/10/b3c5450d-120e-4878-ad08-f337ed58844b/ENCFF736JVS.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/10/b3c5450d-120e-4878-ad08-f337ed58844b/ENCFF736JVS.cndb",
+          "annotation": "ENCSR352DOO",
+          "biosample": "testis",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/3549a314-2df5-4dfc-8dec-9e09bb8a3465/ENCFF893KVT.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/10/be1d7622-1a56-4675-81f7-ce4616179c8d/ENCFF086ZIW.hic"
+          }
         },
         {
           "name": "thyroid gland — ENCFF712FEF",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/10/81d8e79e-c106-4e46-89a7-897e37a28608/ENCFF712FEF.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/10/81d8e79e-c106-4e46-89a7-897e37a28608/ENCFF712FEF.cndb",
+          "annotation": "ENCSR820CZY",
+          "biosample": "thyroid gland",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/7f3422ce-251e-4da4-95ba-f38fa5de2243/ENCFF421XAU.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/10/a3b9fe28-fc86-4a3e-9a7e-d937d3c5f71f/ENCFF497LTS.hic"
+          }
         },
         {
           "name": "tibial artery — ENCFF420MHR",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/09/00c63493-7920-43ca-a05e-2af85a436085/ENCFF420MHR.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/09/00c63493-7920-43ca-a05e-2af85a436085/ENCFF420MHR.cndb",
+          "annotation": "ENCSR913AAO",
+          "biosample": "tibial artery",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/bf1db6d2-86f0-47b6-97dc-d61235af54e8/ENCFF218RAO.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/09/fd2ac396-13ee-47c1-98fa-824c74c49259/ENCFF794DOE.hic"
+          }
         },
         {
           "name": "transverse colon — ENCFF486MKA",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/09/3923996d-f471-4ee8-977d-a2881cd106c7/ENCFF486MKA.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/09/3923996d-f471-4ee8-977d-a2881cd106c7/ENCFF486MKA.cndb",
+          "annotation": "ENCSR442VMF",
+          "biosample": "transverse colon",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/c5512742-1a22-45ad-9175-d8dff19a3308/ENCFF922NIL.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/09/306e025b-e83d-4716-818c-5d3ddb791222/ENCFF777QRU.hic"
+          }
         },
         {
           "name": "upper lobe of right lung — ENCFF437DOF",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/23/0d1baab7-ff42-44c4-817c-781c6d424b29/ENCFF437DOF.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/23/0d1baab7-ff42-44c4-817c-781c6d424b29/ENCFF437DOF.cndb",
+          "annotation": "ENCSR059CPM",
+          "biosample": "upper lobe of right lung",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/37ec09d2-b67e-416a-9ab8-b57a3a880bdf/ENCFF850QKU.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/23/626dcb95-0db1-44b6-8dff-9f93ee8204d1/ENCFF698YCP.hic"
+          }
         },
         {
           "name": "uterus — ENCFF095HOD",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/09/19f530b2-aded-405b-9df1-b6fcc04011dd/ENCFF095HOD.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/09/19f530b2-aded-405b-9df1-b6fcc04011dd/ENCFF095HOD.cndb",
+          "annotation": "ENCSR196AFE",
+          "biosample": "uterus",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/80bf265c-35ba-46a0-9b0e-a4945c199201/ENCFF161IGZ.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/09/8a0ec184-d58e-4841-8c4f-dd99d23f08b0/ENCFF005QRW.hic"
+          }
         },
         {
           "name": "vagina — ENCFF161DID",
-          "url": "https://encode-public.s3.amazonaws.com/2023/02/02/7f75d816-342a-4b49-adbd-aaa499dc5201/ENCFF161DID.cndb"
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/02/7f75d816-342a-4b49-adbd-aaa499dc5201/ENCFF161DID.cndb",
+          "annotation": "ENCSR194YVW",
+          "biosample": "vagina",
+          "companions": {
+            "bed": "https://encode-public.s3.amazonaws.com/2023/02/28/9172f266-9527-4fd9-a86b-4c71959a34bf/ENCFF193AYC.bed.gz",
+            "hic": "https://encode-public.s3.amazonaws.com/2023/02/02/9f6292dd-9a21-4bd6-80f0-74e6253dbc11/ENCFF636DEA.hic"
+          }
         }
       ]
     }

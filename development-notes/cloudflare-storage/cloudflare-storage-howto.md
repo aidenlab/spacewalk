@@ -318,19 +318,37 @@ any origin (the `encodeproject.org/.../@@download/` links are WAF-blocked, #155)
 Calu3 (ENCFF577IVZ) is marked `(partial, slow)`: it holds 139 of its 440 chains
 and takes minutes to open.
 
+Each entry also carries its **companions**: the physical-modeling annotation it
+belongs to (`annotation`, `ENCSR…`), its `biosample`, and the S3 URLs of the
+subcompartment BED and simulated contact map (`companions.bed`, `companions.hic`).
+Spacewalk reads them to make the companion offer (#175,
+[../cndb-companion-offer.md](../cndb-companion-offer.md)). The browser never asks
+ENCODE's API for them: it is WAF-gated from browsers, so they are looked up here,
+once, by `curl`.
+
 The set has not changed since its 2023 release. If ENCODE ever adds files,
-rebuild the section from ENCODE's search and splice it in:
+rebuild the section from ENCODE's annotations and splice it in. Each of the 56
+`physical modeling` annotations holds exactly one `cndb`, `bed` and `hic` file:
 
 ```bash
 M=development-notes/cloudflare-storage/load-from-list.json
-curl -s -H "Accept: application/json" "https://www.encodeproject.org/search/?type=File&file_format=cndb&status=released&limit=all&field=accession&field=s3_uri&field=biosample_ontology.term_name" \
+curl -s -H "Accept: application/json" "https://www.encodeproject.org/search/?type=Annotation&annotation_type=physical+modeling&status=released&limit=all&field=accession&field=files&field=biosample_ontology.term_name&format=json" \
 | jq --slurpfile current "$M" '
+  def https: sub("^s3://encode-public/"; "https://encode-public.s3.amazonaws.com/");
+  def one($fmt): [ .[] | select(.file_format == $fmt) ][0];
   { label: "ENCODE CNDB — physical modeling",
-    files: ( [ .["@graph"][] | {
-               name: (.biosample_ontology.term_name + " — " + .accession
-                      + (if .accession == "ENCFF577IVZ" then " (partial, slow)" else "" end)),
-               url:  (.s3_uri | sub("^s3://encode-public/"; "https://encode-public.s3.amazonaws.com/"))
-             } ] | sort_by(.name | ascii_downcase) ) } as $encode
+    files: ( [ .["@graph"][]
+               | . as $a
+               | [ .files[] | select(.status == "released") ] as $f
+               | ($f | one("cndb")) as $cndb
+               | { name: ($a.biosample_ontology.term_name + " — " + $cndb.accession
+                          + (if $cndb.accession == "ENCFF577IVZ" then " (partial, slow)" else "" end)),
+                   url:  ($cndb.s3_uri | https),
+                   annotation: $a.accession,
+                   biosample:  $a.biosample_ontology.term_name,
+                   companions: { bed: ($f | one("bed") | .s3_uri | https),
+                                 hic: ($f | one("hic") | .s3_uri | https) } } ]
+             | sort_by(.name | ascii_downcase) ) } as $encode
   | { groups: ( [ $current[0].groups[] | select(.label != $encode.label) ] + [ $encode ] ) }
 ' > /tmp/load-from-list.json && mv /tmp/load-from-list.json "$M"
 ```
