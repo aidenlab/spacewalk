@@ -186,6 +186,235 @@
           "url": "https://pub-398373e8d1204c57beab2ae62ef6cc91.r2.dev/pointcloud/single-trace-multiple-genomic-locations.sw"
         }
       ]
+    },
+    {
+      "label": "ENCODE CNDB — physical modeling",
+      "files": [
+        {
+          "name": "A673 — ENCFF837YND",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/02/4f20cd70-8d00-4794-88f0-9cd6ecbbf059/ENCFF837YND.cndb"
+        },
+        {
+          "name": "activated CD8-positive, alpha-beta T cell — ENCFF858TTK",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/03/d0c739c6-3061-4dbc-933d-47935b0e841d/ENCFF858TTK.cndb"
+        },
+        {
+          "name": "adrenal gland — ENCFF032BNI",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/2c4ff420-fbfa-45bf-9d0a-b9861b920bf5/ENCFF032BNI.cndb"
+        },
+        {
+          "name": "aorta — ENCFF856AQY",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/17/2ab4ed95-7e62-4de0-9ad0-00c809ad8e39/ENCFF856AQY.cndb"
+        },
+        {
+          "name": "B cell — ENCFF939HZW",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/02/c9ceedea-63e0-4bc2-ae5c-49baad50de78/ENCFF939HZW.cndb"
+        },
+        {
+          "name": "body of pancreas — ENCFF514WPD",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/28/c46fb2ad-e528-4587-bceb-f73d90b54f5a/ENCFF514WPD.cndb"
+        },
+        {
+          "name": "breast epithelium — ENCFF056VSX",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/5f8861e5-1bbf-4a6c-a3eb-c6213f88b4c9/ENCFF056VSX.cndb"
+        },
+        {
+          "name": "Caco-2 — ENCFF871KWR",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/04/8620316e-296b-4956-ac31-89b8a4842157/ENCFF871KWR.cndb"
+        },
+        {
+          "name": "Calu3 — ENCFF577IVZ (partial, slow)",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/08/c2160dc9-039a-40bc-9470-85a3e1eda7e4/ENCFF577IVZ.cndb"
+        },
+        {
+          "name": "CD14-positive monocyte — ENCFF322KXM",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/09/b86e69b4-e1c8-477e-a002-3fc08fe7db29/ENCFF322KXM.cndb"
+        },
+        {
+          "name": "CD4-positive, alpha-beta memory T cell — ENCFF271TES",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/22/e6c8dab2-9d78-4cb5-af79-f090dd284118/ENCFF271TES.cndb"
+        },
+        {
+          "name": "CD8-positive, alpha-beta T cell — ENCFF950RQA",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/dc94cd86-ffda-41e4-a8a7-7175cc4697cf/ENCFF950RQA.cndb"
+        },
+        {
+          "name": "colonic mucosa — ENCFF292EXU",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/41a60679-ae10-4d82-98d5-87ceeca2b983/ENCFF292EXU.cndb"
+        },
+        {
+          "name": "dorsolateral prefrontal cortex — ENCFF852KDB",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/3fc06c2e-42b1-4ae9-8bb7-2d242ad54047/ENCFF852KDB.cndb"
+        },
+        {
+          "name": "endothelial cell of umbilical vein — ENCFF218DER",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/09/43851433-5c68-49d8-8bcd-0303aa8ea553/ENCFF218DER.cndb"
+        },
+        {
+          "name": "esophagus muscularis mucosa — ENCFF588ZQJ",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/11661af5-a75c-4f70-af34-070a8a39d4b3/ENCFF588ZQJ.cndb"
+        },
+        {
+          "name": "esophagus squamous epithelium — ENCFF776HUU",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/8e94e32f-845b-4e4a-9a66-e66cf559ec5e/ENCFF776HUU.cndb"
+        },
+        {
+          "name": "gastrocnemius medialis — ENCFF020FMK",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/b0f0a5f8-b4ba-478d-a242-7b9ca8c7a44c/ENCFF020FMK.cndb"
+        },
+        {
+          "name": "HCT116 — ENCFF509UQN",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/15/3e22c99c-a0e7-4ad6-b425-fd48aa9f0921/ENCFF509UQN.cndb"
+        },
+        {
+          "name": "head of caudate nucleus — ENCFF218TQP",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/0298fcda-1131-4c87-9d39-1b49948dab02/ENCFF218TQP.cndb"
+        },
+        {
+          "name": "heart left ventricle — ENCFF753VDF",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/15/74b4f5a0-0829-4bae-a755-9b58a4e91d6f/ENCFF753VDF.cndb"
+        },
+        {
+          "name": "heart right ventricle — ENCFF334CCK",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/15/1ca9f03d-dd18-4b7b-a896-1b5f7d40d24a/ENCFF334CCK.cndb"
+        },
+        {
+          "name": "HepG2 — ENCFF183LPD",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/17/b2b65321-dbdf-493c-821b-399c3de42298/ENCFF183LPD.cndb"
+        },
+        {
+          "name": "IMR-90 — ENCFF424UDW",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/17/2de6ba3d-eb7a-4c4f-9d03-41cf0e00df93/ENCFF424UDW.cndb"
+        },
+        {
+          "name": "K562 — ENCFF026DPP",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/15/3cd853f0-50ed-4285-9bc4-2b75d97da6b9/ENCFF026DPP.cndb"
+        },
+        {
+          "name": "left lung — ENCFF385HZM",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/15/8f4543fe-1c34-4f18-ab48-77a355a8e1e9/ENCFF385HZM.cndb"
+        },
+        {
+          "name": "left ventricle myocardium inferior — ENCFF200TWF",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/15/4a76a9bb-d2b8-4a11-aa7c-6279d5842dcc/ENCFF200TWF.cndb"
+        },
+        {
+          "name": "lower lobe of left lung — ENCFF949UTI",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/3ce9ceba-1795-49c3-a14b-3dc526ac55b6/ENCFF949UTI.cndb"
+        },
+        {
+          "name": "lower lobe of right lung — ENCFF271AJT",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/23/053b9134-6b53-4b20-8fd1-eb9409635262/ENCFF271AJT.cndb"
+        },
+        {
+          "name": "mammary epithelial cell — ENCFF479PGQ",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/2899c3cf-00d1-4805-b794-a6733243bede/ENCFF479PGQ.cndb"
+        },
+        {
+          "name": "MCF-7 — ENCFF930AUL",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/4884d26c-cf14-4183-9043-5014d365a497/ENCFF930AUL.cndb"
+        },
+        {
+          "name": "mucosa of descending colon — ENCFF819YXL",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/ef32d697-25e6-40cd-becc-7881c96991b8/ENCFF819YXL.cndb"
+        },
+        {
+          "name": "naive thymus-derived CD4-positive, alpha-beta T cell — ENCFF870MUN",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/23/8d918b2d-d695-474f-8b7e-b9043566b814/ENCFF870MUN.cndb"
+        },
+        {
+          "name": "natural killer cell — ENCFF895IQC",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/17/5dc74aa1-1545-4352-b944-e19afd516051/ENCFF895IQC.cndb"
+        },
+        {
+          "name": "OCI-LY7 — ENCFF570AOA",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/22/8c1645e5-4112-4862-94a2-89ea60f457aa/ENCFF570AOA.cndb"
+        },
+        {
+          "name": "ovary — ENCFF019KHV",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/cecb2dd5-95f1-4dd3-8f16-2ff2d82c05eb/ENCFF019KHV.cndb"
+        },
+        {
+          "name": "Panc1 — ENCFF764BAH",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/8fdac15b-396b-4faa-8425-67c3277b3cb9/ENCFF764BAH.cndb"
+        },
+        {
+          "name": "pancreas — ENCFF115GPG",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/2adbf33e-fff0-4b77-be91-c67b4fb5d6d1/ENCFF115GPG.cndb"
+        },
+        {
+          "name": "PC-3 — ENCFF841VHH",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/17/a6006ef4-9ee3-4c1f-a8f9-008496605cb8/ENCFF841VHH.cndb"
+        },
+        {
+          "name": "PC-9 — ENCFF837BAQ",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/8f0a5c04-e1f5-408b-8bec-13b3e9932ddc/ENCFF837BAQ.cndb"
+        },
+        {
+          "name": "placenta — ENCFF161KFG",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/14/107870ff-24aa-4630-9cc7-6814bb846ed1/ENCFF161KFG.cndb"
+        },
+        {
+          "name": "posterior cingulate gyrus — ENCFF997GOL",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/16/d163b5ce-2e8a-4c3b-80c8-a64d6b88c0a5/ENCFF997GOL.cndb"
+        },
+        {
+          "name": "prostate gland — ENCFF820UTL",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/13/13a1a346-f816-406d-b008-21fd16bb9b5b/ENCFF820UTL.cndb"
+        },
+        {
+          "name": "psoas muscle — ENCFF982STJ",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/13/433e0294-200c-44ce-8ec8-233fcbdd90b9/ENCFF982STJ.cndb"
+        },
+        {
+          "name": "right cardiac atrium — ENCFF851KLF",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/13/9c0830fd-0dfb-451b-b466-17c7234c72f0/ENCFF851KLF.cndb"
+        },
+        {
+          "name": "right lobe of liver — ENCFF200YBV",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/13/6f5ecb56-eb26-4caa-a4d4-8bd32ca0578a/ENCFF200YBV.cndb"
+        },
+        {
+          "name": "sigmoid colon — ENCFF862QVA",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/10/5596c0c1-cc5d-4ae7-ae7c-163a8b63ea71/ENCFF862QVA.cndb"
+        },
+        {
+          "name": "spleen — ENCFF297FZU",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/10/88a65f90-014d-4ecb-b84a-4601d26dc520/ENCFF297FZU.cndb"
+        },
+        {
+          "name": "stomach — ENCFF300NXB",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/10/a57a18f4-2bde-4681-a0c7-e248f5ec1ed1/ENCFF300NXB.cndb"
+        },
+        {
+          "name": "testis — ENCFF736JVS",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/10/b3c5450d-120e-4878-ad08-f337ed58844b/ENCFF736JVS.cndb"
+        },
+        {
+          "name": "thyroid gland — ENCFF712FEF",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/10/81d8e79e-c106-4e46-89a7-897e37a28608/ENCFF712FEF.cndb"
+        },
+        {
+          "name": "tibial artery — ENCFF420MHR",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/09/00c63493-7920-43ca-a05e-2af85a436085/ENCFF420MHR.cndb"
+        },
+        {
+          "name": "transverse colon — ENCFF486MKA",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/09/3923996d-f471-4ee8-977d-a2881cd106c7/ENCFF486MKA.cndb"
+        },
+        {
+          "name": "upper lobe of right lung — ENCFF437DOF",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/23/0d1baab7-ff42-44c4-817c-781c6d424b29/ENCFF437DOF.cndb"
+        },
+        {
+          "name": "uterus — ENCFF095HOD",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/09/19f530b2-aded-405b-9df1-b6fcc04011dd/ENCFF095HOD.cndb"
+        },
+        {
+          "name": "vagina — ENCFF161DID",
+          "url": "https://encode-public.s3.amazonaws.com/2023/02/02/7f75d816-342a-4b49-adbd-aaa499dc5201/ENCFF161DID.cndb"
+        }
+      ]
     }
   ]
 }
