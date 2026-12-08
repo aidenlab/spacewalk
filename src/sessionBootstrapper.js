@@ -10,8 +10,9 @@ import { uncompressSessionURL } from './sessionURLCodec.js'
  */
 class SessionBootstrapper {
 
-    constructor({ ensembleIngestionController, sessionService }) {
-        this.ensembleIngestionController = ensembleIngestionController
+    // loadEnsembleFile: the app's fresh load, so a ?file= CNDB gets the companion offer.
+    constructor({ loadEnsembleFile, sessionService }) {
+        this.loadEnsembleFile = loadEnsembleFile
         this.sessionService = sessionService
     }
 
@@ -23,7 +24,7 @@ class SessionBootstrapper {
 
             case 'file':
                 try {
-                    await this.ensembleIngestionController.ingestEnsemblePath(intent.fileURL, intent.traceKey, intent.ensembleGroupKey, intent.genome)
+                    await this.loadEnsembleFile(intent.fileURL, intent.traceKey, intent.ensembleGroupKey, intent.genome)
                 } catch (error) {
                     console.error('Failed to load file from URL params:', error)
                     hideGlobalSpinner()

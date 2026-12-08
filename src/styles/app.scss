@@ -25,6 +25,7 @@ $spacewalk-threejs-drag-container-height: 32px;
 @use "ui_manager";
 @use "info_panel";
 @use "file-load-widget";
+@use "companion_offer";
 
 .spacewalk-popover-about {
   max-width: 512px;

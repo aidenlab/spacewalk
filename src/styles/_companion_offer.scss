@@ -1,0 +1,44 @@
+// The CNDB companion offer and its notice (cndb-companion-offer.md).
+
+.spacewalk-companion-offer {
+
+  .modal-body {
+    ul {
+      padding-left: 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .spacewalk-companion-destination {
+      color: #6c757d;
+    }
+
+    .spacewalk-companion-replaces {
+      color: #6c757d;
+      font-size: 0.875rem;
+    }
+  }
+}
+
+// Brief, non-blocking: shown while Load companions automatically is on.
+.spacewalk-companion-notice {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1080;
+  max-width: 480px;
+  padding: 8px 14px;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  background-color: #fff;
+  color: #343a40;
+  font-size: 0.875rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+
+  &.spacewalk-companion-notice-visible {
+    opacity: 1;
+  }
+}
