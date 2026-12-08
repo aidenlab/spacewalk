@@ -98,9 +98,10 @@ footer .wrap{border-top:1px solid var(--line);padding-top:16px}
       </li>
       <li>
         <h3>Rebuild the list</h3>
-        <p>This rewrites <code>load-from-list.json</code> so it lists every <code>.sw</code> in the bucket.</p>
-        <div class="cmd"><pre id="c2">rclone lsjson r2:spacewalk-fixtures --recursive --files-only \
-| jq '
+        <p>This rewrites <code>load-from-list.json</code> so it lists every <code>.sw</code> in the bucket, and keeps the ENCODE CNDB section as it is.</p>
+        <div class="cmd"><pre id="c2">M=development-notes/cloudflare-storage/load-from-list.json
+rclone lsjson r2:spacewalk-fixtures --recursive --files-only \
+| jq --slurpfile current "$M" '
   [ .[] | select(.Path | endswith(".sw")) ]
   | map({
       dir:  (if (.Path | contains("/")) then (.Path | split("/")[0]) else "" end),
@@ -108,15 +109,17 @@ footer .wrap{border-top:1px solid var(--line);padding-top:16px}
       url:  ("https://pub-398373e8d1204c57beab2ae62ef6cc91.r2.dev/" + .Path)
     })
   | group_by(.dir)
-  | { groups: map({
+  | { groups: (map({
         label: (.[0].dir
                  | if   . == ""               then "Traces — bucket root"
                    elif . == "olga-dudchenko"  then "Large ensembles — olga-dudchenko"
                    elif . == "pointcloud"      then "Point clouds — pointcloud"
                    else . end),
         files: map({ name, url })
-      }) }
-' &gt; development-notes/cloudflare-storage/load-from-list.json</pre><button class="copy" data-for="c2" type="button">Copy</button></div>
+      })
+      + [ $current[0].groups[] | select(.label == "ENCODE CNDB — physical modeling") ])
+    }
+' &gt; /tmp/load-from-list.json &amp;&amp; mv /tmp/load-from-list.json "$M"</pre><button class="copy" data-for="c2" type="button">Copy</button></div>
       </li>
       <li>
         <h3>Upload the list</h3>
@@ -139,6 +142,7 @@ git push</pre><button class="copy" data-for="c5" type="button">Copy</button></di
       </li>
     </ol>
 
+    <div class="rule" role="note"><b>ENCODE CNDB entries</b><span>These stay on ENCODE's servers, so they skip steps 1 and 2; step 2 keeps them untouched. They only change if ENCODE publishes new CNDB files. Then use the ENCODE rebuild command in the howto, followed by steps 3–5.</span></div>
     <div class="rule" role="note"><b>The one rule</b><span>Upload the <code>.sw</code> before the list. A list entry with no file behind it shows in the picker but won't load.</span></div>
   </div>
 </main>
