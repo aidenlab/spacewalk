@@ -43,8 +43,16 @@ The Nucleome Data Bank format (`.cndb`, HDF5), used by ENCODE for simulated ("ph
 One independent simulation run in a **CNDB** ensemble. A replica holds one chain per chromosome, so a CNDB ensemble group is one replica's chain for one chromosome.
 
 **Physical-modeling annotation**:
-ENCODE's record for one simulated sample, of annotation type "physical modeling". It holds three files: the CNDB ensemble, its simulated contact map, and the subcompartment BED the simulation was driven by. The CNDB is the reason Spacewalk reads it; the other two are its **companions**, which a person may or may not want alongside. Only while companions are shown beside their own CNDB does Spacewalk drive the locus: IGV and Juicebox, with everything they show, follow the chromosome Spacewalk is on. Nowhere else are the viewers required to share a locus.
+ENCODE's record for one simulated sample, of annotation type "physical modeling". It holds three files: the CNDB ensemble, its simulated contact map, and the subcompartment BED the simulation was driven by. The CNDB is the reason Spacewalk reads it; the other two are its **companions**, which a person may or may not want alongside. In the full app IGV and Juicebox always follow the locus Spacewalk is on, so the companions follow it too. Where the viewers are otherwise independent, as in geenee, the companions are the one exception: only while they are shown beside their own CNDB does Spacewalk drive the locus, and IGV and Juicebox, with everything they show, follow its chromosome. Nowhere else there are the viewers required to share a locus.
 _Avoid_: set, bundle, triple, annotation (alone — a BED track is an annotation too)
+
+**Companion offer**:
+The question put to a person right after they load a CNDB whose companions are known: load them, or not. Accepting loads all of them; there is no picking one. It is made only for a load the person started, never when a session is restored, and only in the full app, never on a Viewer page. A CNDB with no known companions gets no offer.
+_Avoid_: prompt, popup (name the mechanism, not the meaning)
+
+**Load companions automatically**:
+A person's standing choice to skip the companion offer and have the companions loaded every time. It belongs to one person in one browser: it is never part of a session, never carried by a Share URL, and is not a viewer setting. It can be turned off as readily as it was turned on.
+_Avoid_: default (overloaded), preference (alone)
 
 **Ensemble catalog**:
 The list of hosted ensembles a person can pick from by name without knowing a URL, arranged in **catalog sections**. It is one list, shared by the full app and by any agent driving a Viewer. It holds real datasets as well as demonstrations, so it is not a list of examples.

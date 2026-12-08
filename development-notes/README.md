@@ -55,6 +55,7 @@ lists, the archive, and generic git guides were removed.
 | Document | Status | When to read |
 |---|---|---|
 | [cndb.md](cndb.md) | Current | Before touching CNDB reading: the file layout, how chains/frames map to ensemble groups/traces, why live maps are off, and what is deferred (#158–#161). |
+| [cndb-companion-offer.md](cndb-companion-offer.md) | Proposal | #175: after an ENCODE CNDB loads, offer its companions (subcompartment BED and simulated contact map), with "Load companions automatically". Where companions come from (the manifest), the panel, and the manifest regeneration step. |
 | [cndb-test-urls.md](cndb-test-urls.md) | Reference | Ready-made localhost URLs for ENCODE's CNDB files: largest, smallest (partial and slow), and preset group and trace. |
 | [external-file-loading.md](external-file-loading.md) | Current | The `?file=` URL parameter and the `postMessage` protocol external tools (e.g. swtool) use to hand Spacewalk a file. The root README links here. |
 | [remote-sw-hosting.md](remote-sw-hosting.md) | Current | Before adding any remote `.sw` URL (Load From List, session JSONs, demos). Why the host matters for HDF5 range reads, and the jsDelivr compression trap. |
