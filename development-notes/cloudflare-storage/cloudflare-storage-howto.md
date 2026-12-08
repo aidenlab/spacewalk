@@ -218,8 +218,14 @@ export CLOUDFLARE_ACCOUNT_ID=1eadb18bb8557fd1bd06b1d0310a902e
 wrangler r2 object put "spacewalk-fixtures/load-from-list.json" \
   --file development-notes/cloudflare-storage/load-from-list.json \
   --content-type application/json \
+  --cache-control no-cache \
   --remote
 ```
+
+Keep `--cache-control no-cache`. Without a `Cache-Control` header, browsers
+choose their own freshness window (often an hour or more) and keep showing the
+old list after an update. `no-cache` makes them check with R2 on every fetch,
+and R2 answers `304 Not Modified` when nothing has changed.
 
 **Deleting a file** (reverse order — **manifest first** so the picker never
 points at a missing object):
