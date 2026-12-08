@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { findCompanionEntry, companionLoadPlan } from './companionCatalog.js'
 
-// Invisible bookkeeping: which Load From List entry, if any, holds the
+// Invisible bookkeeping: which ensemble catalog entry, if any, holds the
 // companions of the CNDB a person just loaded. See
 // development-notes/cndb-companion-offer.md.
 
@@ -16,7 +16,7 @@ const A673 = {
     }
 }
 
-const groups = [
+const sections = [
     { label: 'Traces — bucket root', files: [ { name: 'IMR90 chr21', url: 'https://r2.example/imr90.sw' } ] },
     { label: 'ENCODE CNDB — physical modeling', files: [ A673 ] }
 ]
@@ -24,25 +24,25 @@ const groups = [
 describe('findCompanionEntry', () => {
 
     it('finds the entry for the S3 URL loaded from the list', () => {
-        expect(findCompanionEntry(groups, A673.url)).toBe(A673)
+        expect(findCompanionEntry(sections, A673.url)).toBe(A673)
     })
 
     it('finds it from a pasted encodeproject download URL', () => {
         const url = 'https://www.encodeproject.org/files/ENCFF837YND/@@download/ENCFF837YND.cndb'
-        expect(findCompanionEntry(groups, url)).toBe(A673)
+        expect(findCompanionEntry(sections, url)).toBe(A673)
     })
 
     it('finds it from the name of a dropped or picked local file', () => {
-        expect(findCompanionEntry(groups, { name: 'ENCFF837YND.cndb' })).toBe(A673)
+        expect(findCompanionEntry(sections, { name: 'ENCFF837YND.cndb' })).toBe(A673)
     })
 
     it('finds nothing for a file with no ENCODE accession', () => {
-        expect(findCompanionEntry(groups, 'https://r2.example/imr90.sw')).toBeUndefined()
-        expect(findCompanionEntry(groups, { name: 'my-model.cndb' })).toBeUndefined()
+        expect(findCompanionEntry(sections, 'https://r2.example/imr90.sw')).toBeUndefined()
+        expect(findCompanionEntry(sections, { name: 'my-model.cndb' })).toBeUndefined()
     })
 
-    it('finds nothing for an accession the manifest does not know', () => {
-        expect(findCompanionEntry(groups, { name: 'ENCFF000AAA.cndb' })).toBeUndefined()
+    it('finds nothing for an accession the catalog does not know', () => {
+        expect(findCompanionEntry(sections, { name: 'ENCFF000AAA.cndb' })).toBeUndefined()
     })
 
     it('ignores entries without companions', () => {
@@ -50,7 +50,7 @@ describe('findCompanionEntry', () => {
         expect(findCompanionEntry(bare, A673.url)).toBeUndefined()
     })
 
-    it('finds nothing when the manifest is missing', () => {
+    it('finds nothing when the catalog is missing', () => {
         expect(findCompanionEntry(undefined, A673.url)).toBeUndefined()
     })
 })

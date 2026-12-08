@@ -6,7 +6,7 @@ import PanelInitializer from "./initializers/panelInitializer.js"
 import assembleViewer from "./viewer.js"
 import CompanionOffer from "./companions/companionOffer.js"
 import LoadCompanionsAutomatically from "./companions/loadCompanionsAutomatically.js"
-import { fetchLoadFromListGroups } from "./loadFromListManifest.js"
+import { fetchCatalogSections } from "./ensembleCatalog.js"
 
 /**
  * The full Spacewalk app: the 3D viewer, assembled by assembleViewer(), plus
@@ -117,7 +117,7 @@ class App {
         });
 
         this.sessionBootstrapper = new SessionBootstrapper({
-            loadEnsembleFile: (...args) => this.loadFreshEnsemble(...args),
+            loadFreshEnsemble: (...args) => this.loadFreshEnsemble(...args),
             sessionService: this.sessionService,
         });
 
@@ -126,7 +126,7 @@ class App {
             igvPanel: this.igvPanel,
             juiceboxPanel: this.juiceboxPanel,
             loadCompanionsAutomatically,
-            fetchGroups: fetchLoadFromListGroups,
+            fetchCatalogSections,
             root: document.getElementById('spacewalk-main'),
         });
         initializeLoadCompanionsAutomaticallyCheckbox(loadCompanionsAutomatically);

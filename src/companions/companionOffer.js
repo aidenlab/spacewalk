@@ -13,11 +13,11 @@ const NOTICE_DURATION_MS = 6000
  */
 class CompanionOffer {
 
-    constructor({ igvPanel, juiceboxPanel, loadCompanionsAutomatically, fetchGroups, root = document.body }) {
+    constructor({ igvPanel, juiceboxPanel, loadCompanionsAutomatically, fetchCatalogSections, root }) {
         this.igvPanel = igvPanel
         this.juiceboxPanel = juiceboxPanel
         this.loadCompanionsAutomatically = loadCompanionsAutomatically
-        this.fetchGroups = fetchGroups
+        this.fetchCatalogSections = fetchCatalogSections
         this.root = root
 
         // Bumped on every fresh load, so a slow manifest fetch or an open
@@ -31,15 +31,15 @@ class CompanionOffer {
         const generation = ++this.generation
         this.modal?.hide()
 
-        let groups
+        let sections
         try {
-            groups = await this.fetchGroups()
+            sections = await this.fetchCatalogSections()
         } catch (error) {
-            console.warn('Companion offer: could not read the Load From List manifest:', error)
+            console.warn('Companion offer: could not read the ensemble catalog:', error)
             return
         }
 
-        const entry = findCompanionEntry(groups, fileOrPath)
+        const entry = findCompanionEntry(sections, fileOrPath)
         if (undefined === entry) {
             return
         }
@@ -58,53 +58,64 @@ class CompanionOffer {
         }
 
         if (this.loadCompanionsAutomatically.get()) {
-            const loaded = await this.load(entry, plan)
-            this.showNotice(entry, loaded)
+            const loaded = await this.load(entry, plan, generation)
+            if (generation === this.generation) {
+                this.showNotice(entry, loaded)
+            }
         } else {
             this.showPanel(entry, plan, generation)
         }
+    }
+
+    // The URL of the map Juicebox shows, or undefined.
+    juiceboxMapURL() {
+        return this.juiceboxPanel.browser?.dataset?.url
     }
 
     whatIsShowing() {
         const hicBrowser = this.juiceboxPanel.browser
         const igvBrowser = this.igvPanel.browser
         return {
-            hicURL: hicBrowser?.dataset?.url,
+            hicURL: this.juiceboxMapURL(),
             juiceboxTrackURLs: (hicBrowser?.trackPairs ?? []).map(pair => pair.x?.track?.config?.url),
             igvTrackURLs: (igvBrowser?.tracks ?? []).map(track => track.config?.url)
         }
     }
 
     // The map first, replacing any map in Juicebox; then the BED into Juicebox
-    // (it needs a map) and IGV. Each failure is reported on its own and stops
-    // nothing else. Resolves to the names of what loaded.
-    async load(entry, plan) {
+    // (only onto the simulated map) and IGV. Each failure is reported on its own
+    // and stops nothing else. A newer fresh load stops what has not started.
+    // Resolves to a description of each thing that loaded.
+    async load(entry, plan, generation) {
 
         const { bed, hic } = entry.companions
+        const isStale = () => generation !== this.generation
         const loaded = []
 
         if (plan.hic) {
             // loadHicFile reports its own failure.
             await this.juiceboxPanel.loadHicFile(hic, simulatedMapName(entry))
-            if (hic === this.juiceboxPanel.browser?.dataset?.url) {
+            if (hic === this.juiceboxMapURL()) {
                 loaded.push('the simulated contact map')
             }
         }
 
-        const hicBrowser = this.juiceboxPanel.browser
-        if (plan.juiceboxBed && hicBrowser?.dataset) {
+        // A map that failed to load leaves no simulated map to hang the BED on;
+        // that failure is already reported.
+        if (plan.juiceboxBed && hic === this.juiceboxMapURL() && !isStale()) {
             try {
-                await hicBrowser.loadTracksOrThrow([ { url: bed, name: subcompartmentsName(entry) } ])
+                await this.juiceboxPanel.browser.loadTracksOrThrow([ { url: bed, name: subcompartmentsName(entry) } ])
+                loaded.push('the subcompartments in Juicebox')
             } catch (error) {
                 presentResourceError(error, { what: 'the subcompartments in Juicebox', url: bed })
             }
         }
 
-        if (plan.igvBed) {
+        if (plan.igvBed && !isStale()) {
             try {
                 this.igvPanel.present()
                 await this.igvPanel.browser.loadTrackList([ { url: bed, name: subcompartmentsName(entry), type: 'annotation', format: 'bed' } ])
-                loaded.push('the subcompartments')
+                loaded.push('the subcompartments in IGV')
             } catch (error) {
                 presentResourceError(error, { what: 'the subcompartments in IGV', url: bed })
             }
@@ -119,8 +130,8 @@ class CompanionOffer {
         this.modal ??= new bootstrap.Modal(this.modalElement)
 
         const element = this.modalElement
-        element.querySelector('.modal-title').textContent = `Companions available — ${ entry.biosample } (${ entry.annotation })`
-        element.querySelector('.spacewalk-companion-replaces').hidden = !(plan.hic && this.juiceboxPanel.browser?.dataset)
+        element.querySelector('.modal-title').textContent = `Companions available — ${ annotationLabel(entry) }`
+        element.querySelector('.spacewalk-companion-replaces').hidden = !(plan.hic && this.juiceboxMapURL())
         element.querySelector('input[type="checkbox"]').checked = false
 
         this.pending = { entry, plan, generation }
@@ -141,7 +152,7 @@ class CompanionOffer {
             this.loadCompanionsAutomatically.set(true)
         }
 
-        await this.load(pending.entry, pending.plan)
+        await this.load(pending.entry, pending.plan, pending.generation)
     }
 
     createModalElement() {
@@ -190,7 +201,7 @@ class CompanionOffer {
         }
 
         this.noticeElement ??= this.createNoticeElement()
-        this.noticeElement.textContent = `Loaded ${ loaded.join(' and ') } of ${ entry.biosample } (${ entry.annotation }).`
+        this.noticeElement.textContent = `Companions of ${ annotationLabel(entry) }: loaded ${ listOf(loaded) }.`
         this.noticeElement.classList.add('spacewalk-companion-notice-visible')
 
         clearTimeout(this.noticeTimer)
@@ -205,6 +216,15 @@ class CompanionOffer {
         this.root.appendChild(element)
         return element
     }
+}
+
+function annotationLabel({ biosample, annotation }) {
+    return `${ biosample } (${ annotation })`
+}
+
+// 'a', 'a and b', 'a, b and c'
+function listOf(items) {
+    return items.length < 2 ? items.join('') : `${ items.slice(0, -1).join(', ') } and ${ items.at(-1) }`
 }
 
 function subcompartmentsName({ biosample }) {

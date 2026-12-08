@@ -1,5 +1,5 @@
 import {FileUtils, URIUtils} from 'igv-utils'
-import { LOAD_FROM_LIST_MANIFEST_URL, fetchLoadFromListGroups } from './loadFromListManifest.js'
+import { ENSEMBLE_CATALOG_URL, fetchCatalogSections } from './ensembleCatalog.js'
 import { ensembleGroupKeyAfterChromosomeChange, parseChainName, replicasForChromosome } from './datasource/cndb.js'
 
 let traceURLlModal
@@ -10,7 +10,6 @@ let ensembleGroupSelectElement
 // The ensemble-group picker: the flat select, or for CNDB the two-level
 // Chromosome, then Replica picker in its place. See development-notes/cndb.md.
 const ensembleGroupPicker = { flatElement: undefined, replicaElement: undefined, chromosomeSelect: undefined, replicaSelect: undefined, replicaCatalog: undefined, currentKey: undefined }
-
 
 function createSpacewalkFileLoaders ({ rootContainer, localFileInput, urlLoadModalId, traceModalId, ensembleGroupModalId, dropboxButton, fileLoader, getEnsembleIngestionController }) {
 
@@ -128,11 +127,11 @@ function createAndConfigureTraceSelectModal(parentElement, traceModalId, fileLoa
         spinner.style.display = 'block'
 
         try {
-            const groups = await fetchLoadFromListGroups()
-            populateTraceSelect(selectElement, groups)
+            const sections = await fetchCatalogSections()
+            populateTraceSelect(selectElement, sections)
             didPopulate = true
         } catch (error) {
-            console.error(`Could not load file list from ${LOAD_FROM_LIST_MANIFEST_URL}:`, error)
+            console.error(`Could not load file list from ${ENSEMBLE_CATALOG_URL}:`, error)
             const option = document.createElement('option')
             option.textContent = 'Could not load file list'
             option.disabled = true

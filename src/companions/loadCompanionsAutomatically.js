@@ -5,14 +5,14 @@ const KEY = 'spacewalk-load-companions-automatically'
 
 class LoadCompanionsAutomatically {
 
-    constructor(storage = globalThis.localStorage) {
+    constructor(storage) {
         this.storage = storage
         this.listeners = new Set()
     }
 
     get() {
         try {
-            return 'true' === this.storage?.getItem(KEY)
+            return 'true' === this.storage.getItem(KEY)
         } catch {
             return false
         }
@@ -21,9 +21,9 @@ class LoadCompanionsAutomatically {
     set(on) {
         try {
             if (on) {
-                this.storage?.setItem(KEY, 'true')
+                this.storage.setItem(KEY, 'true')
             } else {
-                this.storage?.removeItem(KEY)
+                this.storage.removeItem(KEY)
             }
         } catch (error) {
             console.warn('Could not store Load companions automatically:', error)

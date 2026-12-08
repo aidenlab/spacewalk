@@ -131,7 +131,7 @@ kept for the session.
 - **Code.** `src/companions/`: `companionCatalog.js` (pure: entry match and load plan,
   tested), `companionOffer.js` (panel, loads, notice), `loadCompanionsAutomatically.js`
   (the setting, key `spacewalk-load-companions-automatically`). The manifest fetch is
-  shared with Load From List in `src/loadFromListManifest.js`. The offer waits for
+  shared with Load From List in `src/ensembleCatalog.js`. The offer waits for
   `IGVPanel.pendingEnsembleFollow`, because a genome swap removes IGV's tracks.
   Juicebox keeps its tracks when a new map loads, so its BED is added only when it is
   not there already.
