@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subcompartment BED on the Ensemble</title>
+<meta name="claude:search" content="An explainer for issue #177: why coloring a Spacewalk ensemble from an ENCODE subcompartment BED track fails. It explains step by step how Spacewalk colors beads from a track's features today, what is new about this track, why the current method fails, and the proposed fix, with strips of beads drawn from real chr1 data. A calm, minimal reference sheet in warm greys with one orange signal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reference sheet to return to, quiet and exact, every term defined before use
+   IDEA a Braun instruction leaflet with a Tufte plate: numbered steps, show the data
+   PICTURE strips of the same 48 beads colored by each method, from real chr1 data
+   COLOUR warm white, graphite ink, soft greys; the track's own colors are the only hues; one orange signal
+   TYPE Inter light for titles, Inter for text, IBM Plex Mono for file lines and code
+   LAYOUT one 860px column of numbered steps on hairlines; stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#1c1c1b);--paper:light-dark(#fbfaf7,#232322);--ink:light-dark(#2b2b2a,#e6e4de);--mute:light-dark(#7a7873,#9a978f);--line:light-dark(#dcdad4,#3a3937);--dot:#e0662a}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.band{padding-block:clamp(24px,4vw,44px);padding-left:max(6vw,16px);padding-right:max(6vw,16px)}
+.wrap{max-width:860px;margin:0 auto}
+h1{font:300 clamp(32px,5vw,46px)/1.08 Inter,"Helvetica Neue",sans-serif;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
+.lede{margin:0;max-width:64ch;font-size:17px}
+h2{font:500 21px/1.3 Inter,sans-serif;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance;display:flex;gap:14px;align-items:baseline}
+h2 .no{font-weight:300;color:var(--mute);font-size:24px;flex:none;width:22px}
+section{border-top:1px solid var(--line)}
+p{margin:0 0 12px;max-width:66ch}
+code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+dl.terms{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 22px;margin:4px 0 0}
+dl.terms dt{font-weight:500}
+dl.terms dd{margin:0;max-width:60ch}
+.methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:6px 0 14px}
+.method{border-top:1px solid var(--line);padding-top:12px}
+.method b{display:block;font-weight:500;margin-bottom:4px}
+.method p{font-size:15px;margin-bottom:6px}
+.method .when{color:var(--mute);font-size:14px}
+.plate{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-block:22px 16px;margin:10px 0 14px}
+.strip{display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:14px}
+.strip b{display:block;font-weight:500;font-size:14px;line-height:1.3}
+.strip span{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.beads{display:grid;grid-template-columns:repeat(48,minmax(0,1fr));gap:2px}
+.beads i{display:block;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.14),rgba(255,255,255,.12))}
+.beads i.diff{outline:1.5px solid var(--dot);outline-offset:1px}
+.axis{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-left:184px;margin-top:-4px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:14px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{width:11px;height:11px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.18),rgba(255,255,255,.15))}
+.key .ring{box-shadow:none;outline:1.5px solid var(--dot);outline-offset:1px;background:transparent}
+.line{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:16px 18px 12px;margin:6px 0 14px}
+.fields{display:grid;grid-template-columns:repeat(9,auto);gap:0 18px;width:max-content;font:14px/1.5 "IBM Plex Mono",ui-monospace,monospace}
+.fields div{padding-bottom:6px}
+.fields .lab{font:12.5px/1.3 Inter,sans-serif;color:var(--mute);border-top:1px solid var(--line);padding-top:6px}
+.fields .hot{color:var(--ink)}
+.fields .hot.lab{border-top:1.5px solid var(--dot);color:var(--ink);font-weight:500}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-weight:500;font-size:13px;color:var(--mute);text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;padding-right:22px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:8px;box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.18),rgba(255,255,255,.15))}
+tr.odd td{background:color-mix(in srgb,var(--dot) 7%,transparent)}
+.scroll{overflow-x:auto;margin-bottom:14px}
+ol.points{list-style:none;padding:0;margin:0;counter-reset:p}
+ol.points>li{counter-increment:p;display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 10px;padding:12px 0;border-top:1px solid var(--line)}
+ol.points>li:first-child{border-top:0;padding-top:2px}
+ol.points>li::before{content:counter(p,lower-alpha);font:300 18px/1.4 Inter,sans-serif;color:var(--mute)}
+ol.points b{font-weight:500}
+ol.points p{margin:2px 0 0}
+footer{color:var(--mute);font-size:13px}
+footer .wrap{border-top:1px solid var(--line);padding-top:16px}
+footer p{max-width:none;margin-bottom:6px}
+@media(max-width:600px){.methods{grid-template-columns:minmax(0,1fr);gap:14px}.strip{grid-template-columns:minmax(0,1fr);gap:6px}.axis{margin-left:0}.beads{gap:1px}dl.terms{grid-template-columns:minmax(0,1fr);gap:2px}dl.terms dd{margin-bottom:8px}table{font-size:14px}th,td{padding:7px 6px 7px 0}td.n,th.n{padding-right:10px}.hide-s{display:none}h2 .no{width:16px}}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <h1>Why the subcompartment BED cannot color the ensemble</h1>
+    <p class="lede">Each feature in this track carries a score <em>and</em> its own color, and the score is a code, not an amount. Spacewalk has never seen that combination. Its current method crashes on it, and would paint the wrong colors even without the crash. Issue #177.</p>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2><span class="no">1</span>Words used here</h2>
+    <dl class="terms">
+      <dt>Track, feature, color</dt><dd>As in IGV. A BED track is a list of features; each feature is one line of the file.</dd>
+      <dt>Bead</dt><dd>One point of the 3D model. Each bead stands for a stretch of genome, 50,000 bases in this model.</dd>
+      <dt>Score</dt><dd>An optional number on a feature. In a BED file it is the fifth column.</dd>
+      <dt>Subcompartment</dt><dd>A label for how active a stretch of genome is: A1 and A2 are active, B1, B2 and B3 are inactive, and NA means none was assigned.</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2><span class="no">2</span>How Spacewalk colors beads from a track today</h2>
+    <p>When the track’s checkbox is ticked in IGV, Spacewalk finds, for each bead, the features that overlap the bead’s stretch of genome. It then colors the bead in one of two ways.</p>
+    <div class="methods">
+      <div class="method">
+        <b>Mix colors</b>
+        <p>Average the colors of all the features that overlap the bead. Each feature counts equally.</p>
+        <p class="when">Used when the features have no score: genes, most annotation BEDs.</p>
+      </div>
+      <div class="method">
+        <b>Shade by score</b>
+        <p>Take the overlapping feature with the highest score. Its score sets how far the bead is shaded from white (lowest score on the chromosome) to the feature’s color (highest score).</p>
+        <p class="when">Used when the features have a score: bigWig and other signal tracks, where the score is an amount.</p>
+      </div>
+    </div>
+    <p class="small mute">Spacewalk picks the method by looking at the features under the first bead only: if all of them have a score, the whole track is shaded by score.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2><span class="no">3</span>What is new about this track</h2>
+    <p>Every feature fills all nine BED columns. Two of them matter here: the score and the color.</p>
+    <div class="line"><div class="fields" id="fields"></div></div>
+    <p>The name is the subcompartment. The score is the same subcompartment written as a number, and the color is the same subcompartment again:</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Subcompartment</th><th class="hide-s">Meaning</th><th class="n">Score</th><th>Shaded by score, it becomes</th></tr></thead>
+        <tbody id="subs"></tbody>
+      </table>
+    </div>
+    <p>So the score is a code, not an amount. Ordered by score, “none assigned” falls between active and inactive. Tracks we have colored the ensemble with before never had both a score and a per-feature color:</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Track</th><th>Score</th><th>Own color per feature</th><th>Method</th></tr></thead>
+        <tbody>
+          <tr><td>Genes, peaks</td><td>No</td><td>Sometimes</td><td>Mix colors</td></tr>
+          <tr><td>bigWig</td><td>Yes, an amount</td><td>No</td><td>Shade by score, in the track’s color</td></tr>
+          <tr class="odd"><td>Subcompartment BED</td><td>Yes, a code</td><td>Yes</td><td>Shade by score, in each feature’s color</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2><span class="no">4</span>Why the current method fails</h2>
+    <ol class="points">
+      <li><div><b>It crashes.</b><p>“Shade by score, in each feature’s color” is the one case no earlier track reached, and its code has a bug: <code>getFeatureColor</code> reads the color as a list when it is an object. That is the one-line fix in the issue.</p></div></li>
+      <li><div><b>With the crash fixed, the colors are wrong.</b><p>Shading by a code means nothing. B3 has score 0, so it turns white; NA is white already. The most inactive stretches and the unassigned ones look the same. See the second strip below.</p></div></li>
+      <li><div><b>Beads and features are offset by one base.</b><p>Features run 0–50,000; beads run 1–50,001. So each bead overlaps its own feature and the next one by a single base. “Highest score wins” then lets that one base decide the bead’s color.</p></div></li>
+      <li><div><b>Mixing colors does no better.</b><p>It gives the one-base overlap the same weight as the other 49,999 bases, so beads where the subcompartment changes come out as a muddy mix. See the third strip.</p></div></li>
+    </ol>
+    <figure class="plate" aria-label="Forty-eight beads colored three ways">
+      <div class="strip"><div><b>Correct</b><span>Each bead in the color of the feature it mostly covers</span></div><div class="beads" id="s0"></div></div>
+      <div class="strip"><div><b>Shade by score</b><span>After the one-line fix</span></div><div class="beads" id="s1"></div></div>
+      <div class="strip"><div><b>Mix colors</b><span>As it works today</span></div><div class="beads" id="s2"></div></div>
+      <div class="axis"><span>chr1: 2.45 Mb</span><span>48 beads</span><span>4.85 Mb</span></div>
+      <div class="key" id="key"></div>
+    </figure>
+    <p class="small mute">Real data: A673 subcompartment track (ENCFF037QTG) on the A673 CNDB model, colored with Spacewalk’s own color math.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2><span class="no">5</span>The approach that makes it work</h2>
+    <p><b style="font-weight:500">Features that carry their own color are painted in that color, never shaded.</b> Their score is ignored. Shading by score stays for tracks whose features have a score and no color of their own.</p>
+    <p><b style="font-weight:500">When a bead overlaps several features, the feature covering most of the bead decides its color.</b> A one-base overlap no longer counts. This gives the “Correct” strip above.</p>
+    <p>Three smaller repairs come with it:</p>
+    <ul style="margin:0 0 12px;padding-left:20px;max-width:64ch">
+      <li>decide the method from all features, not just the first bead’s;</li>
+      <li>when every score on the chromosome is the same, shading divides by zero and produces no color; give those beads the full color instead;</li>
+      <li>mixing colors accepts only colors written as <code>rgb(…)</code>; make it accept hex as well.</li>
+    </ul>
+    <p class="small mute">Proposed, for confirmation on #177. The choice of method can be unit-tested with plain lists of features; the colors are checked by eye.</p>
+  </div>
+</section>
+
+<footer class="band" style="padding-top:0">
+  <div class="wrap">
+    <p>Code: <code>src/trackMaterialProvider.js</code> (<code>createColorList</code>, <code>blendFeatureColors</code>, <code>createValueBasedColors</code>, <code>getFeatureColor</code>) and <code>src/utils/colorUtils.js</code>.</p>
+    <p>Data: ENCODE <code>ENCFF037QTG.bed.gz</code>, A673 subcompartments; CNDB <code>ENCFF837YND</code>. Issue aidenlab/spacewalk#177, found while building #175. Written December 2026; update when the approach is settled.</p>
+  </div>
+</footer>
+
+<script>
+{
+  const SUB = {
+    A1:{rgb:[245,47,47],score:5,meaning:'Most active'},
+    A2:{rgb:[145,47,47],score:4,meaning:'Active'},
+    NA:{rgb:[255,255,255],score:3,meaning:'None assigned'},
+    B1:{rgb:[47,187,224],score:2,meaning:'Inactive, can become active'},
+    B2:{rgb:[47,47,224],score:1,meaning:'Inactive'},
+    B3:{rgb:[47,47,139],score:0,meaning:'Most inactive'}
+  };
+  const ORDER = ['A1','A2','NA','B1','B2','B3'];
+  // chr1 features 49..97 (2.45–4.90 Mb). Bead k covers feature k almost entirely and feature k+1 by one base.
+  const FEAT = 'A1 A2 A2 B1 B1 NA B1 B1 B3 B3 B3 B3 B3 B1 B1 A2 A2 A2 A2 A2 A1 A1 A1 A1 A1 A1 A2 A2 A2 A2 B1 B1 B1 B1 B1 A2 B3 A2 B3 B3 B3 B3 B3 B3 B3 B3 B3 B2 B2'.split(' ');
+  const WHITE = [255,255,255];
+
+  const lin = c => { c/=255; return c<=0.04045 ? c/12.92 : ((c+0.055)/1.055)**2.4; };
+  const srgb = v => { const c = v<=0.0031308 ? 12.92*v : 1.055*v**(1/2.4)-0.055; return Math.round(Math.max(0,Math.min(1,c))*255); };
+  const lerp = (a,b,t) => a.map((x,i)=> srgb(lin(x)+(lin(b[i])-lin(x))*t));
+  const toLab = ([r,g,b]) => {
+    const [R,G,B] = [lin(r),lin(g),lin(b)];
+    const X=(0.4124*R+0.3576*G+0.1805*B)/0.95047, Y=0.2126*R+0.7152*G+0.0722*B, Z=(0.0193*R+0.1192*G+0.9505*B)/1.08883;
+    const f = t => t>0.008856 ? Math.cbrt(t) : 7.787*t+16/116;
+    return [116*f(Y)-16, 500*(f(X)-f(Y)), 200*(f(Y)-f(Z))];
+  };
+  const fromLab = ([L,a,b]) => {
+    const fy=(L+16)/116, fx=fy+a/500, fz=fy-b/200;
+    const g = t => t**3>0.008856 ? t**3 : (t-16/116)/7.787;
+    const X=g(fx)*0.95047, Y=g(fy), Z=g(fz)*1.08883;
+    const R=3.2406*X-1.5372*Y-0.4986*Z, G=-0.9689*X+1.8758*Y+0.0415*Z, B=0.0557*X-0.2040*Y+1.0570*Z;
+    return [R,G,B].map(v=>srgb(Math.max(0,v)));
+  };
+  const mix = cols => { const labs=cols.map(toLab); return fromLab([0,1,2].map(i=>labs.reduce((s,l)=>s+l[i],0)/labs.length)); };
+  const css = c => `rgb(${c.join(',')})`;
+  const shade = k => lerp(WHITE, SUB[k].rgb, SUB[k].score/5); // chr1 holds every subcompartment: scores 0 to 5
+
+  const n = FEAT.length-1;
+  const correct=[], shaded=[], mixed=[];
+  for (let k=0;k<n;k++){
+    const a=FEAT[k], b=FEAT[k+1];
+    correct.push(SUB[a].rgb);
+    shaded.push(shade(SUB[b].score>SUB[a].score ? b : a));
+    mixed.push(a===b ? SUB[a].rgb : mix([SUB[a].rgb,SUB[b].rgb]));
+  }
+  const same = (x,y) => x.every((v,i)=>Math.abs(v-y[i])<3);
+  const paint = (id,row,mark) => {
+    document.getElementById(id).innerHTML = row.map((c,k)=>`<i class="${mark&&!same(c,correct[k])?'diff':''}" style="background:${css(c)}" title="${FEAT[k]}"></i>`).join('');
+  };
+  paint('s0',correct,false); paint('s1',shaded,true); paint('s2',mixed,true);
+
+  document.getElementById('key').innerHTML = ORDER.map(k=>`<span><i style="background:${css(SUB[k].rgb)}"></i>${k}</span>`).join('') + '<span><i class="ring"></i>Wrong color</span>';
+
+  document.getElementById('subs').innerHTML = ORDER.map(k=>{
+    const c=SUB[k];
+    return `<tr><td><span class="sw" style="background:${css(c.rgb)}"></span>${k}</td><td class="hide-s">${c.meaning}</td><td class="n">${c.score}</td><td><span class="sw" style="background:${css(shade(k))}"></span>${Math.round(c.score/5*100)}% of its color</td></tr>`;
+  }).join('');
+
+  const F = [['chr1','chromosome',0],['0','start',0],['50000','end',0],['B1','name',1],['2','score',1],['.','strand',0],['0','thick start',0],['50000','thick end',0],['47,187,224','color',1]];
+  document.getElementById('fields').innerHTML =
+    F.map(([v,,h])=>`<div class="${h?'hot':''}">${v}</div>`).join('') +
+    F.map(([,l,h])=>`<div class="lab${h?' hot':''}">${l}</div>`).join('');
+}
+</script>
+</body>
+</html>
