@@ -1,4 +1,5 @@
-import { rgb255, rgb255Lerp, rgb255ToThreeJSColor, blendColorsLab, hexOrRGB255StringtoRGB255 } from './utils/colorUtils.js'
+import { rgb255ToThreeJSColor, blendColorsLab } from './utils/colorUtils.js'
+import { shadeExtents, sampleColorList, isUsableColor } from './extentShading.js'
 import { trackIdFromBrowser } from './trackId.js'
 
 class TrackMaterialProvider {
@@ -19,13 +20,24 @@ class TrackMaterialProvider {
         // Collect features for all genomic extents
         const allFeaturesPerExtent = await this.collectFeaturesForExtents(viewport, track, chr, bpPerPixel, genomicExtentList);
 
-        // Create color list based on feature type (value-based or color-only)
-        const colorList = this.createColorList(allFeaturesPerExtent, track);
+        // One color per genomic extent, each feature weighted by the bases of the extent it covers
+        const { colors, range } = shadeExtents({
+            extents: genomicExtentList,
+            featuresPerExtent: allFeaturesPerExtent,
+            colorMinimum: this.colorMinimum,
+            trackColorOf: feature => this.trackColorOf(track, feature)
+        });
 
         // Store color list in the map using a unique track identifier
         // Use track name + index to ensure uniqueness for tracks with same name
         const trackId = this.getUniqueTrackId(track);
-        this.trackColorLists.set(trackId, colorList);
+        this.trackColorLists.set(trackId, colors.map(({ r, g, b }) => rgb255ToThreeJSColor(r, g, b)));
+
+        if (range) {
+            this.trackDataRanges.set(trackId, range);
+        } else {
+            this.trackDataRanges.delete(trackId);
+        }
 
         // Update the aggregated color list by blending all track color lists
         this.updateAggregatedColorList();
@@ -179,113 +191,31 @@ class TrackMaterialProvider {
         return weights;
     }
 
+    // One entry per genomic extent, empty when nothing lies under it, so colors stay aligned with extents.
+    // shadeExtents measures how many bases each feature covers and drops those that only touch.
     async collectFeaturesForExtents(viewport, track, chr, bpPerPixel, genomicExtentList) {
         const result = [];
 
         for (const { startBP, endBP } of genomicExtentList) {
-            const raw = await viewport.getFeatures(track, chr, startBP, endBP, bpPerPixel);
-            const features = raw.filter(({ start, end }) => {
-                return (start < startBP && startBP < end) ||
-                       (start < endBP && endBP < end) ||
-                       (start > startBP && end < endBP);
-            });
-
-            if (features && features.length > 0) {
-                result.push(features);
-            }
+            const features = await viewport.getFeatures(track, chr, startBP, endBP, bpPerPixel);
+            result.push(features || []);
         }
 
         return result;
     }
 
-    createColorList(allFeaturesPerExtent, track) {
-        if (allFeaturesPerExtent.length === 0) return [];
-
-        // Check if features have values (if ANY lacks value, assume ALL lack it)
-        const firstFeatureSet = allFeaturesPerExtent[0];
-        const hasValues = firstFeatureSet.every(feature => feature.value !== undefined);
-
-        if (!hasValues) {
-            // Color-only features: blend colors from each extent
-            return allFeaturesPerExtent.map(features =>
-                this.blendFeatureColors(features, track)
-            );
-        }
-
-        // Value-based features: use data values to create color ramp
-        return this.createValueBasedColors(allFeaturesPerExtent, track);
-    }
-
-    blendFeatureColors(features, track) {
-        const rgb255List = features.map(feature => {
-            const rgb255String = feature.color || track.constructor.getDefaultColor();
-            const [a, green, b] = rgb255String.split(',');
-            const [lp, red] = a.split('(');
-            const [blue, rp] = b.split(')');
-            return [parseInt(red, 10), parseInt(green, 10), parseInt(blue, 10)];
-        });
-
-        const [r255, g255, b255] = blendColorsLab(rgb255List);
-        return rgb255ToThreeJSColor(r255, g255, b255);
-    }
-
-    createValueBasedColors(allFeaturesPerExtent, track) {
-        // Get max feature from each extent
-        const maxFeatures = allFeaturesPerExtent.map(features =>
-            features.reduce((acc, feature) =>
-                feature.value > acc.value ? feature : acc
-            )
-        );
-
-        // Calculate min/max for THIS specific genomic extent (not entire track)
-        const allFeatureValues = maxFeatures.map(f => f.value);
-        const min = Math.min(...allFeatureValues);
-        const max = Math.max(...allFeatureValues);
-
-        // Store the data range for this track's genomic extent
-        this.trackDataRanges = this.trackDataRanges || new Map();
-        const trackId = this.getUniqueTrackId(track);
-        this.trackDataRanges.set(trackId, { min, max });
-
-        // Create interpolated colors
-        return maxFeatures.map(feature => {
-            const color = this.getFeatureColor(feature, track);
-            const interpolant = (feature.value - min) / (max - min);
-
-            if (color) {
-                const { r, g, b } = rgb255Lerp(this.colorMinimum, color, interpolant);
-                return rgb255ToThreeJSColor(r, g, b);
-            } else {
-                const { r, g, b } = rgb255Lerp(this.colorMinimum, this.colorMaximum, interpolant);
-                return rgb255ToThreeJSColor(r, g, b);
-            }
-        });
-    }
-
-    getFeatureColor(feature, track) {
-        if (feature.color) {
-            const [r, g, b] = hexOrRGB255StringtoRGB255(feature.color);
-            return rgb255(r, g, b);
-        }
-
-        if (typeof track.getColorForFeature === 'function') {
-            return hexOrRGB255StringtoRGB255(track.getColorForFeature(feature));
-        }
-
-        const trackColor = track.color || track.defaultColor;
-        return trackColor ? hexOrRGB255StringtoRGB255(trackColor) : null;
+    // The track's color for a feature that has none of its own
+    trackColorOf(track, feature) {
+        const candidates = [
+            typeof track.getColorForFeature === 'function' ? track.getColorForFeature(feature) : undefined,
+            track.color,
+            track.defaultColor
+        ];
+        return candidates.find(color => typeof color === 'string' && isUsableColor(color)) || this.colorMaximum;
     }
 
     colorForInterpolant(interpolant) {
-
-        const a =  Math.floor(interpolant * (this.finalColorList.length - 1))
-        const colorA = this.finalColorList[ a ]
-
-        const b =  Math.ceil(interpolant * (this.finalColorList.length - 1))
-        const colorB = this.finalColorList[ b ]
-
-        return colorA.clone().lerp(colorB, interpolant)
-
+        return sampleColorList(this.finalColorList, interpolant, (a, b, t) => a.clone().lerp(b, t))
     }
 
 }

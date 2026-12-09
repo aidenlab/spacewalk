@@ -19,7 +19,8 @@ structure.
 | `MaterialProviderController` | `src/materialProviderController.js` | The checked-track set (`Map` of `name\|index` ids), the binary active-provider switch, the zoom gate, and session serialize/restore. Testable: it only talks to IGV through the TrackEnvironment port. |
 | TrackEnvironment port | `src/igvTrackEnvironment.js` | The production adapter: `tracks()`, `idFor()`, `isColorEligible()` (zoom gate), `isLoading()`, `reflectCheckbox()`, `isCheckedInUI()`. |
 | Track id | `src/trackId.js` | `name\|index` ids, so two tracks with the same name stay distinct. |
-| `TrackMaterialProvider` | `src/trackMaterialProvider.js` | `configure(track)` samples features over the ensemble's genomic extents and builds a per-track color list; multiple tracks blend in LAB space. `colorForInterpolant(t)` is what the renderers read. Constructed by `viewer.js`. |
+| `TrackMaterialProvider` | `src/trackMaterialProvider.js` | `configure(track)` fetches the features under each of the ensemble's genomic extents and keeps a per-track color list, one color per extent; multiple tracks blend in LAB space. `colorForInterpolant(t)` is what the renderers read. Constructed by `viewer.js`. |
+| Extent shading | `src/extentShading.js` | Pure color math (#177). `shadeExtents` weights each feature by the bases of the extent it covers: features with their own color are painted by the color covering the most bases; scored features without one are shaded white → track color by coverage-weighted score; empty extents get the base color. `sampleColorList` lands each extent's center on its own color. Tested in `extentShading.test.js`. |
 | Signal port | `src/sceneManager.js` `setMaterialProvider()` | Makes the provider current and fans out to ribbon / ball-and-stick / point cloud. The navigator strip reads `sceneManager.materialProvider` on its own `repaint()`. |
 
 The active provider is a fixed binary switch, not a registry: **any checked track → the
