@@ -1,5 +1,5 @@
-import { rgb255String, rgb255ToThreeJSColor, blendColorsLab } from './utils/colorUtils.js'
-import { shadeBeads, sampleColorList } from './beadShading.js'
+import { rgb255ToThreeJSColor, blendColorsLab } from './utils/colorUtils.js'
+import { shadeExtents, sampleColorList, isUsableColor } from './extentShading.js'
 import { trackIdFromBrowser } from './trackId.js'
 
 class TrackMaterialProvider {
@@ -20,12 +20,12 @@ class TrackMaterialProvider {
         // Collect features for all genomic extents
         const allFeaturesPerExtent = await this.collectFeaturesForExtents(viewport, track, chr, bpPerPixel, genomicExtentList);
 
-        // One color per bead, each feature weighted by the bases of the bead it covers
-        const { colors, range } = shadeBeads({
+        // One color per genomic extent, each feature weighted by the bases of the extent it covers
+        const { colors, range } = shadeExtents({
             extents: genomicExtentList,
-            featuresPerBead: allFeaturesPerExtent,
+            featuresPerExtent: allFeaturesPerExtent,
             colorMinimum: this.colorMinimum,
-            colorOf: feature => this.trackColorFor(track, feature)
+            trackColorOf: feature => this.trackColorOf(track, feature)
         });
 
         // Store color list in the map using a unique track identifier
@@ -191,8 +191,8 @@ class TrackMaterialProvider {
         return weights;
     }
 
-    // One entry per bead, empty when nothing lies under it, so colors stay aligned with beads.
-    // shadeBeads measures how many bases each feature covers and drops those that only touch.
+    // One entry per genomic extent, empty when nothing lies under it, so colors stay aligned with extents.
+    // shadeExtents measures how many bases each feature covers and drops those that only touch.
     async collectFeaturesForExtents(viewport, track, chr, bpPerPixel, genomicExtentList) {
         const result = [];
 
@@ -205,14 +205,13 @@ class TrackMaterialProvider {
     }
 
     // The track's color for a feature that has none of its own
-    trackColorFor(track, feature) {
-        if (typeof track.getColorForFeature === 'function') {
-            const color = track.getColorForFeature(feature);
-            if (typeof color === 'string') return color;
-        }
-
-        const color = [ track.color, track.defaultColor ].find(c => typeof c === 'string');
-        return color || rgb255String(this.colorMaximum);
+    trackColorOf(track, feature) {
+        const candidates = [
+            typeof track.getColorForFeature === 'function' ? track.getColorForFeature(feature) : undefined,
+            track.color,
+            track.defaultColor
+        ];
+        return candidates.find(color => typeof color === 'string' && isUsableColor(color)) || this.colorMaximum;
     }
 
     colorForInterpolant(interpolant) {

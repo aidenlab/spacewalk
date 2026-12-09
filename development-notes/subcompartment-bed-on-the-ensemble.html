@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Subcompartment BED on the Ensemble</title>
-<meta name="claude:search" content="An explainer for issue #177: why coloring a Spacewalk ensemble from an ENCODE subcompartment BED track fails. It explains step by step how Spacewalk colors beads from a track's features today, what is new about this track, why the current method fails, and the proposed fix, with strips of beads drawn from real chr1 data. A calm, minimal reference sheet in warm greys with one orange signal.">
+<meta name="claude:search" content="An explainer for issue #177: why coloring a Spacewalk ensemble from an ENCODE subcompartment BED track fails. It explains step by step how Spacewalk colors beads from a track's features today, what is new about this track, why the current method fails, and the fix, with strips of beads drawn from real chr1 data. A calm, minimal reference sheet in warm greys with one orange signal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
@@ -175,13 +175,13 @@ footer p{max-width:none;margin-bottom:6px}
       <li>when every score on the chromosome is the same, shading divides by zero and produces no color; give those beads the full color instead;</li>
       <li>mixing colors accepts only colors written as <code>rgb(…)</code>; make it accept hex as well.</li>
     </ul>
-    <p class="small mute">Proposed, for confirmation on #177. The choice of method can be unit-tested with plain lists of features; the colors are checked by eye.</p>
+    <p class="small mute">Implemented for #177 in <code>src/extentShading.js</code>. A bead with no features under it gets white, and bases no feature covers are ignored. The choice of method is unit-tested with plain lists of features; the colors are checked by eye.</p>
   </div>
 </section>
 
 <footer class="band" style="padding-top:0">
   <div class="wrap">
-    <p>Code: <code>src/trackMaterialProvider.js</code> (<code>createColorList</code>, <code>blendFeatureColors</code>, <code>createValueBasedColors</code>, <code>getFeatureColor</code>) and <code>src/utils/colorUtils.js</code>.</p>
+    <p>Code: <code>src/extentShading.js</code> (<code>shadeExtents</code>, <code>sampleColorList</code>), called from <code>src/trackMaterialProvider.js</code>. In the code a bead is a genomic extent.</p>
     <p>Data: ENCODE <code>ENCFF037QTG.bed.gz</code>, A673 subcompartments; CNDB <code>ENCFF837YND</code>. Issue aidenlab/spacewalk#177, found while building #175. Written December 2026; update when the approach is settled.</p>
   </div>
 </footer>
