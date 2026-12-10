@@ -19,7 +19,7 @@ Blocking is recorded as GitHub issue dependencies, so each issue's "Blocked by" 
 
 ## Shipping, per spacewalk-mcp `SHIPPING.md`
 
-- [ ] **#82 merged.** Release `@aidenlab/spacewalk-remote`. Deploy the Worker to dev (`scripts/deploy-dev.sh worker`).
+- [x] **#82 merged.** Release `@aidenlab/spacewalk-remote`. Deploy the Worker to dev (`scripts/deploy-dev.sh worker`).
 - [ ] **#179 merged,** with the pin bumped. Deploy the Viewer to dev (`scripts/deploy-dev.sh viewer`).
 - [ ] **#83 merged.** Deploy the Worker to dev.
 - [ ] **geenee#109 merged.** Deploy geenee to dev.
