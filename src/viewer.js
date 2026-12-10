@@ -1,6 +1,7 @@
 import EnsembleManager from "./ensembleManager.js"
 import ColorMapManager, { defaultColormapName } from "./utils/colorMapManager.js"
 import TrackMaterialProvider from "./trackMaterialProvider.js"
+import TrackColoring from "./trackColoring.js"
 import ColorRampMaterialProvider from "./colorRampMaterialProvider.js"
 import { appleCrayonColorRGB255, highlightColor } from "./utils/colorUtils.js"
 import ThreeJSInitializer from "./initializers/threeJSInitializer.js"
@@ -85,7 +86,7 @@ async function assembleViewer({ canvasContainer, traceContainer, storage }) {
     const ensembleManager = new EnsembleManager();
 
     // Hosted here, plugged in through the signal port by whoever drives it.
-    const trackMaterialProvider = new TrackMaterialProvider(appleCrayonColorRGB255('snow'), appleCrayonColorRGB255('blueberry'), ensembleManager);
+    const trackMaterialProvider = new TrackMaterialProvider(appleCrayonColorRGB255('snow'), appleCrayonColorRGB255('blueberry'));
 
     const colorMapManager = new ColorMapManager();
     await colorMapManager.configure();
@@ -136,10 +137,21 @@ async function assembleViewer({ canvasContainer, traceContainer, storage }) {
         trackMaterialProvider,
     });
 
+    // Track coloring named by the structure appearance: a track file the viewer reads itself.
+    // The full app drives the same provider from its IGV checkboxes instead.
+    const trackColoring = new TrackColoring({
+        ensembleManager,
+        sceneManager,
+        trackMaterialProvider,
+        colorRampMaterialProvider,
+        genomicNavigator,
+    });
+
     const viewer = new Viewer({
         ensembleManager,
         colorMapManager,
         trackMaterialProvider,
+        trackColoring,
         colorRampMaterialProvider,
         threeJSInitializer,
         sceneManager,

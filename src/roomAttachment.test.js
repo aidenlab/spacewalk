@@ -94,6 +94,7 @@ function fakeViewer() {
             ingestEnsembleGroup: vi.fn(async groupKey => { viewer.ensembleManager.datasource.currentEnsembleGroupKey = groupKey }),
         },
         traceSelector: { selectTrace: vi.fn(async () => {}) },
+        trackColoring: { draw: vi.fn(async () => undefined) },
         cameraLightingRig: new FakeRig(),
         viewerSettings: new ViewerSettings(),
     }
@@ -341,6 +342,43 @@ describe('attachViewerToRoom', () => {
             await room.sends(roomState({ ensemble: ensemble(), renderStyle: 'ball-and-stick' }), 2)
             expect(room.realized()[1]).toMatchObject({ kind: 'point-cloud', result: { outcome: 'failed' } })
             expect(viewer.sceneManager.configureRenderStyle).not.toHaveBeenCalled()
+        })
+    })
+
+    describe('track coloring', () => {
+
+        const subcompartments = { url: 'https://host/sub.bed.gz', name: 'Subcompartments' }
+
+        it('hands the state\'s track coloring to the Viewer once the ensemble is drawn', async () => {
+            const viewer = fakeViewer()
+            const room = attached(viewer)
+            await room.sends(roomState({ ensemble: ensemble(), structureAppearance: appearance({ trackColoring: subcompartments }) }))
+            expect(viewer.trackColoring.draw).toHaveBeenCalledWith(subcompartments)
+            expect(room.realized()[0]).toMatchObject({ groupKey: 'g1', result: { outcome: 'drawn' } })
+        })
+
+        it('reads a state without track coloring, as from an older Room, as none', async () => {
+            const viewer = fakeViewer()
+            const room = attached(viewer)
+            await room.sends(roomState({ ensemble: ensemble() }))
+            expect(viewer.trackColoring.draw).toHaveBeenCalledWith(null)
+        })
+
+        it('reports a track it cannot read as a failed draw, with the reason', async () => {
+            const viewer = fakeViewer()
+            viewer.trackColoring.draw = vi.fn(async () => 'The track Subcompartments could not color the ensemble: 404')
+            const room = attached(viewer)
+            await room.sends(roomState({ ensemble: ensemble(), structureAppearance: appearance({ trackColoring: subcompartments }) }))
+            expect(room.realized()[0]).toMatchObject({ groupKey: 'g1', result: { outcome: 'failed', reason: 'The track Subcompartments could not color the ensemble: 404' } })
+        })
+
+        it('leaves track coloring alone while the ensemble cannot be shown', async () => {
+            const viewer = fakeViewer()
+            viewer.ensembleIngestionController.ingestEnsemblePath = vi.fn(async () => { throw new Error('404') })
+            const room = attached(viewer)
+            await room.sends(roomState({ ensemble: ensemble(), structureAppearance: appearance({ trackColoring: subcompartments }) }))
+            expect(viewer.trackColoring.draw).not.toHaveBeenCalled()
+            expect(room.realized()[0]).toMatchObject({ result: { outcome: 'failed', reason: '404' } })
         })
     })
 

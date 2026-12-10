@@ -1,36 +1,44 @@
 import { rgb255ToThreeJSColor, blendColorsLab } from './utils/colorUtils.js'
-import { shadeExtents, sampleColorList, isUsableColor } from './extentShading.js'
-import { trackIdFromBrowser } from './trackId.js'
+import { shadeExtents, sampleColorList } from './extentShading.js'
 
+/**
+ * The track material provider's igv-free core: given a track's features over each genomic
+ * extent, it yields one color per extent through shadeExtents, and blends several tracks into
+ * the colors renderers sample. It knows no track kind and no viewer: the full app feeds it from
+ * igv (igvTrackMaterialAdapter.js), the Viewer from a track file it reads itself
+ * (trackColoring.js), so the same track gives the same colors in both.
+ *
+ * A track is kept under an id its feeder chooses. The full app's ids are `name|index`
+ * (trackId.js), which removeTracksNamed() relies on.
+ */
 class TrackMaterialProvider {
 
-    constructor (colorMinimum, colorMaximum, ensembleManager) {
+    constructor (colorMinimum, colorMaximum) {
         this.colorMinimum = colorMinimum;
         this.colorMaximum = colorMaximum;
-        this.ensembleManager = ensembleManager;
         this.trackColorLists = new Map();
         this.trackDataRanges = new Map();
+        this.finalColorList = [];
     }
 
-    async configure(track) {
-        const [viewport] = track.trackView.viewports;
-        const { chr, bpPerPixel } = track.browser.referenceFrameList[0];
-        const genomicExtentList = this.ensembleManager.getCurrentGenomicExtentList();
-
-        // Collect features for all genomic extents
-        const allFeaturesPerExtent = await this.collectFeaturesForExtents(viewport, track, chr, bpPerPixel, genomicExtentList);
+    /**
+     * Color one track, replacing any kept under the same id.
+     * @param {string} trackId
+     * @param {object} track
+     * @param {{ startBP: number, endBP: number }[]} track.extents - the genomic extents, in order
+     * @param {object[][]} track.featuresPerExtent - for each extent, the features over it
+     * @param {function} [track.trackColorOf] - the track's color for a feature with none of its own
+     */
+    setTrack(trackId, { extents, featuresPerExtent, trackColorOf = () => this.colorMaximum }) {
 
         // One color per genomic extent, each feature weighted by the bases of the extent it covers
         const { colors, range } = shadeExtents({
-            extents: genomicExtentList,
-            featuresPerExtent: allFeaturesPerExtent,
+            extents,
+            featuresPerExtent,
             colorMinimum: this.colorMinimum,
-            trackColorOf: feature => this.trackColorOf(track, feature)
+            trackColorOf
         });
 
-        // Store color list in the map using a unique track identifier
-        // Use track name + index to ensure uniqueness for tracks with same name
-        const trackId = this.getUniqueTrackId(track);
         this.trackColorLists.set(trackId, colors.map(({ r, g, b }) => rgb255ToThreeJSColor(r, g, b)));
 
         if (range) {
@@ -39,41 +47,24 @@ class TrackMaterialProvider {
             this.trackDataRanges.delete(trackId);
         }
 
-        // Update the aggregated color list by blending all track color lists
         this.updateAggregatedColorList();
     }
 
-    removeTrack(trackName) {
-        // Find and remove all tracks with this name
-        const keysToDelete = [];
-        for (const [trackId, colorList] of this.trackColorLists.entries()) {
-            if (trackId.startsWith(trackName + '|')) {
-                keysToDelete.push(trackId);
-            }
-        }
-
-        keysToDelete.forEach(key => {
-            this.trackColorLists.delete(key);
-            this.trackDataRanges.delete(key);
-        });
-
-        // Update the aggregated color list after removing tracks
-        this.updateAggregatedColorList();
-    }
-
-    removeTrackInstance(track) {
-        // Remove a specific track instance using its unique ID
-        const trackId = this.getUniqueTrackId(track);
+    removeTrack(trackId) {
         this.trackColorLists.delete(trackId);
         this.trackDataRanges.delete(trackId);
-
-        // Update the aggregated color list after removing the track
         this.updateAggregatedColorList();
     }
 
-    getUniqueTrackId(track) {
-        // Canonical id scheme shared with MaterialProviderController (see src/trackId.js)
-        return trackIdFromBrowser(track, track.browser);
+    // Every track whose id is `name|…`
+    removeTracksNamed(trackName) {
+        for (const trackId of [ ...this.trackColorLists.keys() ]) {
+            if (trackId.startsWith(trackName + '|')) {
+                this.trackColorLists.delete(trackId);
+                this.trackDataRanges.delete(trackId);
+            }
+        }
+        this.updateAggregatedColorList();
     }
 
     updateAggregatedColorList() {
@@ -124,16 +115,6 @@ class TrackMaterialProvider {
         }
 
         console.log(`TrackMaterialProvider: Blended ${this.trackColorLists.size} tracks into ${this.finalColorList.length} colors`);
-    }
-
-    hasTrack(trackName) {
-        // Check if any track with this name exists
-        for (const trackId of this.trackColorLists.keys()) {
-            if (trackId.startsWith(trackName + '|')) {
-                return true;
-            }
-        }
-        return false;
     }
 
     getTrackNames() {
@@ -189,29 +170,6 @@ class TrackMaterialProvider {
 
         console.log('TrackMaterialProvider: Calculated weights:', Object.fromEntries(weights));
         return weights;
-    }
-
-    // One entry per genomic extent, empty when nothing lies under it, so colors stay aligned with extents.
-    // shadeExtents measures how many bases each feature covers and drops those that only touch.
-    async collectFeaturesForExtents(viewport, track, chr, bpPerPixel, genomicExtentList) {
-        const result = [];
-
-        for (const { startBP, endBP } of genomicExtentList) {
-            const features = await viewport.getFeatures(track, chr, startBP, endBP, bpPerPixel);
-            result.push(features || []);
-        }
-
-        return result;
-    }
-
-    // The track's color for a feature that has none of its own
-    trackColorOf(track, feature) {
-        const candidates = [
-            typeof track.getColorForFeature === 'function' ? track.getColorForFeature(feature) : undefined,
-            track.color,
-            track.defaultColor
-        ];
-        return candidates.find(color => typeof color === 'string' && isUsableColor(color)) || this.colorMaximum;
     }
 
     colorForInterpolant(interpolant) {

@@ -2,6 +2,7 @@ import igv from 'igv'
 import {installShim} from './igvTrackMaterialProviderShim.js';
 import IGVCursorGuide from './igvCursorGuide.js';
 import MaterialProviderController from './materialProviderController.js';
+import IGVTrackMaterialAdapter from './igvTrackMaterialAdapter.js';
 import {createIGVTrackEnvironment} from './igvTrackEnvironment.js';
 import Panel from './panel.js';
 import SpacewalkEventBus from './spacewalkEventBus.js';
@@ -40,6 +41,8 @@ class IGVPanel extends Panel {
         // port; the browser is read lazily because it doesn't exist until initialize().
         this.materialController = new MaterialProviderController({
             trackProvider: trackMaterialProvider,
+            // Pulls a checked track's features out of igv into the igv-free core.
+            trackFeeder: new IGVTrackMaterialAdapter({ trackMaterialProvider, ensembleManager }),
             colorRampProvider: colorRampMaterialProvider,
             env: createIGVTrackEnvironment(() => this.browser),
             // IGV doesn't own the current material provider — it plugs the

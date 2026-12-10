@@ -23,17 +23,18 @@ function makeHarness() {
         isCheckedInUI: track => uiChecked.has(track)
     }
 
-    // Provider stubs: only the methods the controller calls. Color math is not tested here;
-    // we record removeTrack(name) calls so the removal path can be asserted.
+    // Provider and feeder stubs: only the methods the controller calls. Color math is not
+    // tested here; we record removeTrack(name) calls so the removal path can be asserted.
     const removedNames = []
-    const trackProvider = {
+    const trackProvider = { name: 'track' }
+    const trackFeeder = {
         configure: async () => {},
         removeTrackInstance: () => {},
         removeTrack: name => { removedNames.push(name) }
     }
     const colorRampProvider = { name: 'colorRamp' }
 
-    const controller = new MaterialProviderController({ trackProvider, colorRampProvider, env })
+    const controller = new MaterialProviderController({ trackProvider, trackFeeder, colorRampProvider, env })
 
     return {
         controller, trackProvider, colorRampProvider, removedNames,
