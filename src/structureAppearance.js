@@ -48,8 +48,20 @@ function readStructureAppearance(record) {
     return values
 }
 
+/**
+ * Track coloring (CONTEXT.md): the track file the structure is colored from, `{ url, name }`,
+ * or null for the color ramp. Read beside the rest of the block's fields, not among them: the
+ * full app does not write it (its coloring is the checked IGV tracks, igvPanelState), and the
+ * spacewalk-mcp Worker does.
+ */
+function readTrackColoring(record) {
+    const trackColoring = record?.trackColoring
+    const isNamed = value => 'string' === typeof value && value.length > 0
+    return isNamed(trackColoring?.url) && isNamed(trackColoring?.name) ? { url: trackColoring.url, name: trackColoring.name } : null
+}
+
 function isPositive(value) {
     return Number.isFinite(value) && value > 0
 }
 
-export { RADIUS_LADDER_LENGTH, defaultStructureAppearance, readStructureAppearance }
+export { RADIUS_LADDER_LENGTH, defaultStructureAppearance, readStructureAppearance, readTrackColoring }

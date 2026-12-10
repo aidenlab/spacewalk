@@ -14,11 +14,16 @@
  *   isLoading(track)        -> boolean
  *   reflectCheckbox(t, b)   -> push checked state into the track + its checkbox
  *   isCheckedInUI(track)    -> boolean (checkbox currently ticked)
+ *
+ * The track provider is the igv-free coloring core the renderer reads; the track
+ * feeder (src/igvTrackMaterialAdapter.js) fills it from IGV:
+ *   configure(track), removeTrackInstance(track), removeTrack(name)
  */
 class MaterialProviderController {
 
-    constructor({ trackProvider, colorRampProvider, env, onActiveProviderChanged }) {
+    constructor({ trackProvider, trackFeeder, colorRampProvider, env, onActiveProviderChanged }) {
         this.trackProvider = trackProvider
+        this.trackFeeder = trackFeeder
         this.colorRampProvider = colorRampProvider
         this.env = env
         this.onActiveProviderChanged = onActiveProviderChanged || (() => {})
@@ -42,11 +47,11 @@ class MaterialProviderController {
                 this.env.reflectCheckbox(track, false)
                 return
             }
-            await this.trackProvider.configure(track)
+            await this.trackFeeder.configure(track)
             this.checked.set(id, true)
             this.env.reflectCheckbox(track, true)
         } else {
-            this.trackProvider.removeTrackInstance(track)
+            this.trackFeeder.removeTrackInstance(track)
             this.checked.delete(id)
             this.env.reflectCheckbox(track, false)
         }
@@ -74,7 +79,7 @@ class MaterialProviderController {
         }
 
         if (wasContributing) {
-            this.trackProvider.removeTrack(track.name)
+            this.trackFeeder.removeTrack(track.name)
             this._notifyActiveProvider()
         }
     }

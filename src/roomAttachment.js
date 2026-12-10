@@ -31,6 +31,10 @@ const CAMERA_STILL_FRACTION = 1e-4
  * The camera is the exception (ADR 0005): the rig owns the camera pose, and nothing here
  * keeps a copy. Anyone who needs it asks, and is answered with a reading of the rig.
  *
+ * Track coloring, in the structure appearance, names a track file the page reads itself
+ * (spacewalk ADR 0001; trackColoring.js). The Room clears it when a color ramp is picked,
+ * so a ramp picked here goes out as any appearance change does.
+ *
  * The highlight is relayed, never kept (ADR 0006): every change to the page's own goes
  * out with the place shown, and another Viewer's is drawn as the controller's remote
  * selection, which a person's own outranks on their own screen.
@@ -49,7 +53,7 @@ const CAMERA_STILL_FRACTION = 1e-4
  */
 function attachViewerToRoom(viewer, { server, room, onStatus, createSocket }) {
 
-    const { ensembleManager, sceneManager, ensembleIngestionController, traceSelector, cameraLightingRig, viewerSettings } = viewer
+    const { ensembleManager, sceneManager, ensembleIngestionController, traceSelector, cameraLightingRig, viewerSettings, trackColoring } = viewer
     const { highlightController } = sceneManager
 
     // The page's place in the ensemble, in the Room's terms. The render style and
@@ -209,6 +213,10 @@ function attachViewerToRoom(viewer, { server, room, onStatus, createSocket }) {
 
         const renderStyleFailure = drawRenderStyle(renderStyle, didRebuild)
 
+        // Colored again for each ensemble group; skipped while the page can't show the ensemble the
+        // Room names. A state from before track coloring has none.
+        const trackColoringFailure = null === failedPlace ? await trackColoring.draw(structureAppearance.trackColoring ?? null) : undefined
+
         // A load that failed keeps its pose in the Room, for a Viewer that can draw it. A
         // resync of the failure reports nothing new, but the page still doesn't show that place.
         if (null === failedPlace) drawLoad(loaded, didRebuild)
@@ -217,7 +225,7 @@ function attachViewerToRoom(viewer, { server, room, onStatus, createSocket }) {
         if (isNewConnection || didRebuild) remote.wantCamera()
         isNewConnection = false
 
-        const failure = ensembleFailure ?? renderStyleFailure
+        const failure = ensembleFailure ?? renderStyleFailure ?? trackColoringFailure
 
         return undefined === failure ? learned() : { ...learned(), failure }
     }

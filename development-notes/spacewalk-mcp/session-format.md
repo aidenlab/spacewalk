@@ -1,6 +1,6 @@
 # The `spacewalk` session block
 
-> **STATUS: Current (2026-12-04, #128, #129, #164).** The shape of the `spacewalk` block of a Spacewalk
+> **STATUS: Current (2026-12-10, #128, #129, #164, #179).** The shape of the `spacewalk` block of a Spacewalk
 > session, and of the snapshot URL that carries it to the viewer page. The full app writes the
 > block (`SessionService.spacewalkToJSON`); the full app reads it
 > (`SessionService.loadSpacewalkSession`, which adds panel visibility) and the viewer page reads it,
@@ -57,7 +57,8 @@ Code: `src/launchIntent.js` (parameters), `src/snapshot.js` (decoding), `src/vie
     "pointSizeRadiusFraction": null,
     "pointOpacity": 0.375,
     "colorRamp": "peter_kovesi_rainbow_bgyr_35_85_c72_n256",
-    "isCircular": false
+    "isCircular": false,
+    "trackColoring": { "url": "https://…/subcompartments.bed.gz", "name": "Subcompartments" }
   },
   "cameraLightingRig": { "…": "three.js PerspectiveCamera.toJSON(), plus position and target" }
 }
@@ -94,6 +95,24 @@ entirely with defaults. Code: `src/structureAppearance.js`.
 | `pointOpacity` | number in (0, 1] | 0.375 | Point-cloud point opacity. The transparency control steps it by ±10% within [0.1, 0.9]. |
 | `colorRamp` | string | `peter_kovesi_rainbow_bgyr_35_85_c72_n256` | Color-ramp id from Spacewalk's color-map registry. An id the reader's build does not know falls back to the default. |
 | `isCircular` | boolean | `false` | Circular genome: the ribbon closes and a stick joins the last ball to the first. |
+| `trackColoring` | `{ url, name }` or `null` | `null` | Track coloring (#179, spacewalk ADR 0001): the beads take the colors of the track file at `url` (plain-text BED or bedGraph, gzipped or not), and `name` is what it goes by. `null`: the beads take the color ramp. See below. |
+
+### `trackColoring`
+
+Unlike the other fields, the full app does not write `trackColoring`: its track coloring is the IGV
+tracks a person ticks, saved as `igvPanelState`, and it does not read the field either (#180). The
+spacewalk-mcp Worker writes it, so a Room's session and its snapshot URL carry it, and the viewer
+page reads it (`readTrackColoring`). A full-app session loaded into a Room is turned into one
+(spacewalk-mcp#83).
+
+The viewer page fetches the file itself and colors each genomic extent from the features over it,
+recomputed for each ensemble group. Chromosome names match with or without `chr`. A chromosome the
+track does not cover is white ("no data"). From a BED line it takes the itemRgb, which paints; from a
+bedGraph line (a track line `type=bedGraph`, or a name ending `.bedgraph` or `.bdg`), the value, which
+shades from white toward the track line's `color` (blueberry without one). A file that cannot be read
+is reported once as a failed draw, with the reason, and the beads stay on the color ramp until the
+field changes. Code: `src/trackFile.js` (the reader), `src/trackColoring.js` (the viewer page),
+`src/trackMaterialProvider.js` (the coloring core the full app shares).
 
 ### The radius ladder
 

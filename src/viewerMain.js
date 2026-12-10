@@ -21,6 +21,8 @@ import { attachViewerToRoom } from "./roomAttachment.js"
 import { followRoom, NOT_IN_A_ROOM } from "./roomStatus.js"
 import { roomIndicator } from "./widgets/roomIndicator.js"
 import { restoreSpacewalkSession } from "./spacewalkSessionRestore.js"
+import { readTrackColoring } from "./structureAppearance.js"
+import { setTrackURLMapper } from "./trackFile.js"
 import { withSpinner } from "./utils/utils.js"
 import AlertSingleton from "./widgets/alertSingleton.js"
 import SettingsOverlay from "./settingsOverlay.js"
@@ -29,10 +31,23 @@ import { presentResourceError, installGlobalErrorNet } from "./widgets/presentRe
 
 installGlobalErrorNet()
 
+// The dev-only ENCODE proxy, for the track files track coloring reads, as the full app
+// registers it for juicebox (src/main.js; development-notes/encode-waf-dev-proxy.md).
+// Only the URL mapper is taken from juicebox.js, and only in development: a production
+// build folds the branch away, so the page's bundle still holds no juicebox.js.
+async function registerDevURLMapper() {
+    if (import.meta.env.DEV) {
+        const { devMapUrl } = await import('juicebox.js/dev-proxy/map-url')
+        setTrackURLMapper(devMapUrl)
+    }
+}
+
 // The spacewalk-mcp Worker. Deployed builds set it; `wrangler dev` listens here.
 const SERVER_URL = import.meta.env.VITE_SERVER_URL || 'http://localhost:8787'
 
 document.addEventListener("DOMContentLoaded", async () => {
+
+    await registerDevURLMapper()
 
     AlertSingleton.init(document.body)
 
@@ -150,4 +165,7 @@ async function openSnapshot(viewer, intent) {
             console.warn('Ignoring a camera the viewer cannot read:', error.message)
         }
     }
+
+    const failure = await withSpinner(() => viewer.trackColoring.draw(readTrackColoring(spacewalk.structureAppearance)))
+    if (failure) AlertSingleton.present(failure)
 }
