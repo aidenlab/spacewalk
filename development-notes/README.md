@@ -26,6 +26,8 @@ lists, the archive, and generic git guides were removed.
 | [architecture/wiring-diagram.md](architecture/wiring-diagram.md) | Current | First read for new contributors. Shows how `assembleViewer()` and `App` assemble every module and where each dependency comes from. |
 | [architecture/runtime-sequence-drag-drop.md](architecture/runtime-sequence-drag-drop.md) | Current | Companion to the wiring diagram: the end-to-end trace of a user dropping a `.sw` file, through the wired graph. |
 | [architecture-track-material-provider-checkbox.md](architecture-track-material-provider-checkbox.md) | Current | Before touching the IGV per-track checkbox that drives 3D coloring. Covers the shim, `MaterialProviderController` and the signal port. |
+| [track-coloring-punch-list.md](track-coloring-punch-list.md) | Proposal | Working on track coloring in geenee (#179): the tickets in order, with their blockers. |
+| [spacewalk-mcp/how-a-request-travels-in-geenee.md](spacewalk-mcp/how-a-request-travels-in-geenee.md) | Current | Before designing anything that spans geenee's viewers: how a tool call travels, and what the conversation can and can't do for free. |
 | [interaction-diagram-spacewalk-igv.md](interaction-diagram-spacewalk-igv.md) | Current | Before editing `src/IGVPanel.js` or the IGV side of anything. |
 | [interaction-diagram-spacewalk-juicebox.md](interaction-diagram-spacewalk-juicebox.md) | Current | Before editing `src/juicebox/`: live contact and distance maps, hic-straw integration. |
 | [highlighting-participant-map.md](highlighting-participant-map.md) | Current | **Read first for anything highlighting.** Two surfaces, four producers, one state → one reconciler → one renderer per surface, and the continuous genomic locator. |
