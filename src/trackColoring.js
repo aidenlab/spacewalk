@@ -16,10 +16,10 @@ class TrackColoring {
         Object.assign(this, { ensembleManager, sceneManager, trackMaterialProvider, colorRampMaterialProvider, genomicNavigator, readTrack })
 
         // The file last read, as { url, track }, so a group change need not fetch it again.
-        this.read = undefined
+        this.cachedTrack = undefined
 
         // What the track provider was last computed for: { url, extents }.
-        this.computed = undefined
+        this.shownFor = undefined
 
         // A file that could not be read is reported once; the state keeps naming it until cleared.
         this.failedURL = undefined
@@ -44,7 +44,7 @@ class TrackColoring {
 
         const extents = ensembleManager.getCurrentGenomicExtentList()
         const isShown = sceneManager.materialProvider === trackMaterialProvider
-        if (isShown && url === this.computed?.url && extents === this.computed.extents) return undefined
+        if (isShown && url === this.shownFor?.url && extents === this.shownFor.extents) return undefined
 
         let track
         try {
@@ -61,7 +61,7 @@ class TrackColoring {
             featuresPerExtent: featuresPerExtent(track, ensembleManager.locus.chr, extents),
             ...(track.color && { trackColorOf: () => track.color }),
         })
-        this.computed = { url, extents }
+        this.shownFor = { url, extents }
 
         sceneManager.setMaterialProvider(trackMaterialProvider)
         this.genomicNavigator.repaint()
@@ -69,15 +69,15 @@ class TrackColoring {
     }
 
     async trackAt(url) {
-        if (url !== this.read?.url) {
-            this.read = undefined
-            this.read = { url, track: await this.readTrack(url) }
+        if (url !== this.cachedTrack?.url) {
+            this.cachedTrack = undefined
+            this.cachedTrack = { url, track: await this.readTrack(url) }
         }
-        return this.read.track
+        return this.cachedTrack.track
     }
 
     showColorRamp() {
-        this.computed = undefined
+        this.shownFor = undefined
         this.trackMaterialProvider.clearAllTracks()
         if (this.sceneManager.materialProvider === this.trackMaterialProvider) {
             this.sceneManager.setMaterialProvider(this.colorRampMaterialProvider)

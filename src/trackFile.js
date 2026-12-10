@@ -8,7 +8,7 @@
  * name ends in .bedgraph or .bdg; otherwise it is BED.
  */
 
-// Hands a URL to the one fetched. The Viewer page sets the dev-only ENCODE proxy mapper here
+// Maps a URL to the one actually fetched. The Viewer page sets the dev-only ENCODE proxy mapper here
 // (viewerMain.js; development-notes/encode-waf-dev-proxy.md); otherwise a URL is fetched as is.
 let trackURLMapper = url => url
 
