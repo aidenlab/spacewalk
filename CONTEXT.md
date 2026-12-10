@@ -47,7 +47,7 @@ ENCODE's record for one simulated sample, of annotation type "physical modeling"
 _Avoid_: set, bundle, triple, annotation (alone — a BED track is an annotation too)
 
 **Companion offer**:
-The question put to a person right after they load a CNDB whose companions are known: load them, or not. Accepting loads all of them; there is no picking one. It is made only for a load the person started, never when a session is restored, and only in the full app, never on a Viewer page. A CNDB with no known companions gets no offer.
+The question put to a person right after they load a CNDB whose companions are known: load them, or not. Accepting loads all of them; there is no picking one. It is made only for a load the person started, never when a session is restored. The full app makes it with its own controls; in geenee the agent makes it in conversation. Nothing on a Viewer page makes it. A CNDB with no known companions gets no offer.
 _Avoid_: prompt, popup (name the mechanism, not the meaning)
 
 **Load companions automatically**:
@@ -90,7 +90,11 @@ The cylinder drawn between two consecutive *present* extents. A stick asserts co
 Ball and stick radii are chosen from a fixed ladder of discrete values; the control moves an index along the ladder and the radius itself is never named by the user. The same conceit as **quantization** — continuous intent, discrete realization.
 
 **Material provider**:
-The source of color for the 3D structure: given an interpolant, it yields a color. The **color-ramp material provider** colors by genomic position; the **track material provider** colors by the data in one or more checked IGV tracks, blended.
+The source of color for the 3D structure: given an interpolant, it yields a color. The **color-ramp material provider** colors by genomic position; the **track material provider** colors by the features of one or more tracks, blended. In the full app those are the tracks checked in IGV.
+
+**Track coloring**:
+Coloring the 3D structure from the features of a track, in place of the color ramp. In the full app a person turns it on by ticking the checkbox Spacewalk adds beside each track in its IGV panel, and may tick several, which are blended. The IGV viewer in geenee has no such checkbox: there a person asks for it in conversation and the agent turns it on, for one track at a time. In geenee it names a track file, not a track shown in a viewer: removing that track from IGV leaves the coloring in place. It ends when it is turned off, when a color ramp is picked, or when another ensemble loads; in geenee, coloring from a second track replaces the first. Part of the structure appearance.
+_Avoid_: BED painting, subcompartment coloring (those name one case of it)
 
 ### Highlighting
 
@@ -145,7 +149,7 @@ _Avoid_: link, bridge, integration (as nouns for this boundary)
 The restorable state of the app — loaded ensemble, render style, structure appearance, camera, tracks, checked material-provider tracks.
 
 **Structure appearance**:
-How the 3D structure is drawn, as distinct from the furniture around it: ball and stick radius steps, whether sticks show, point size and transparency, color ramp, circular genome. Part of the session, unlike the viewer settings. The shape of its session block is in `development-notes/spacewalk-mcp/session-format.md`.
+How the 3D structure is drawn, as distinct from the furniture around it: ball and stick radius steps, whether sticks show, point size and transparency, color ramp, track coloring, circular genome. Part of the session, unlike the viewer settings. The shape of its session block is in `development-notes/spacewalk-mcp/session-format.md`.
 _Avoid_: render settings, viewer settings (those are the furniture)
 
 **Viewer settings**:
